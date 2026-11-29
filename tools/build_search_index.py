@@ -41,7 +41,8 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
         "source", "track", "wbr"}
 SKIP_TAGS = {"script", "style", "noscript", "svg", "template", "button", "select", "textarea",
              "nav", "footer", "canvas", "math"}
-SKIP_CLASSES = {"nav", "skip", "toc", "crumb", "site-nav", "site-foot", "foot"}
+SKIP_CLASSES = {"nav", "skip", "toc", "crumb", "site-nav", "site-foot", "foot",
+                "no-search"}     # panels that JavaScript fills in (data/energy-explorer)
 
 
 class PageParser(html.parser.HTMLParser):
