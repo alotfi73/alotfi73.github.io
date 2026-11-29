@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canada energy use and emissions data · ChemProcessEng</title>
+<meta name="description" content="Plot, compare and download NRCan's energy use and emissions tables for Canada and its regions, profile a region, or test a net-zero scenario.">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="/assets/icons/site.webmanifest">
+<meta name="theme-color" content="#4c5157">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chemical Process Engineering">
+<meta property="og:title" content="Canada energy data explorer">
+<meta property="og:description" content="Plot, compare and download NRCan's energy use and emissions tables for Canada and its regions, profile a region, or test a net-zero scenario.">
+<meta property="og:url" content="https://chemprocesseng.com/data/energy-explorer/">
+<meta property="og:image" content="https://chemprocesseng.com/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://chemprocesseng.com/data/energy-explorer/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "@id": "https://chemprocesseng.com/data/energy-explorer/#app",
+   "name": "Canada energy data explorer",
+   "url": "https://chemprocesseng.com/data/energy-explorer/",
+   "description": "Plot, compare and download NRCan's energy use and emissions tables for Canada and its regions, profile a region, or test a net-zero scenario.",
+   "applicationCategory": "EducationalApplication",
+   "operatingSystem": "Any (runs in a web browser)",
+   "isAccessibleForFree": true,
+   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"},
+   "image": "https://chemprocesseng.com/assets/brand/og-image.png",
+   "author": {"@type": "Person", "@id": "https://chemprocesseng.com/about/#alireza-lotfollahzade", "name": "Alireza Lotfollahzade", "url": "https://chemprocesseng.com/about/#authors"},
+   "publisher": {"@id": "https://chemprocesseng.com/#organization"},
+   "isBasedOn": {
+    "@type": "CreativeWork",
+    "name": "Comprehensive Energy Use Database",
+    "url": "https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm",
+    "author": {"@type": "GovernmentOrganization", "name": "Natural Resources Canada, Office of Energy Efficiency"},
+    "usageInfo": "https://natural-resources.canada.ca/corporate/terms-conditions"
+   },
+   "dateModified": "2026-11-29",
+   "isPartOf": {"@id": "https://chemprocesseng.com/#website"},
+   "inLanguage": "en-CA"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chemprocesseng.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Data", "item": "https://chemprocesseng.com/data/"},
+    {"@type": "ListItem", "position": 3, "name": "Canada energy data explorer", "item": "https://chemprocesseng.com/data/energy-explorer/"}
+   ]
+  }
+ ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=Newsreader:opsz,wght@6..72,300;6..72,400&amp;family=Open+Sans:wght@300;400;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Tokens from website/DESIGN.md */
+:root{
+  --primary:#a6d7f0; --primary-hover:#8fcbe9; --secondary:#8f5a39;
+  --ink:#000; --ink-muted:#4d5459; --ink-subtle:#5f646a;
+  --interactive:#12647e; --brand-deep:#3a2206;
+  --canvas:#f5f7f8; --surface:#fff; --surface-sunken:#e6e9eb;
+  --border:#e5e7eb; --border-strong:#b1b5b9; --rule:#000;
+  --art-1:#a6d7f0; --art-2:#cfe8f5; --art-3:#e7f3f9; --chart-1:#12647e;
+  --success:#006b48; --warning:#9e4200; --error:#b42318;
+  --f-display:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-body:"Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease:cubic-bezier(0.4,0.14,0.3,1); --ease-enter:cubic-bezier(0,0,0.3,1); --ease-exit:cubic-bezier(0.4,0.14,1,1);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.65 var(--f-body);letter-spacing:-0.01em;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--interactive);outline-offset:2px}
+p{margin:0 0 16px}
+h1,h2,h3{text-wrap:balance;margin:0}
+sub,sup{line-height:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--surface);padding:8px 12px}
+.skip:focus{left:12px;top:12px;z-index:10}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Page frame and header */
+.page{max-width:var(--page-max,1440px);margin:0 auto;padding:0 40px 40px}
+.header{padding:40px 0 8px}
+.crumb{font-size:14px;color:var(--ink-subtle);margin:0 0 18px}
+.crumb a{color:var(--ink-subtle)}
+h1{font:300 56px/1.12 var(--f-display);letter-spacing:-0.01em;max-width:900px}
+.standfirst{font:300 19px/1.6 var(--f-body);color:var(--ink-muted);max-width:var(--measure,880px);margin:18px 0 0}
+.byline{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--ink-subtle);padding:14px 0;margin-top:22px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);max-width:var(--wide,1224px)}
+.byline .author{color:var(--ink);font-weight:600;text-decoration:none}
+.byline .author:hover{text-decoration:underline}
+.marker{font:400 15px/1.3 var(--f-display);letter-spacing:0.02em;color:var(--secondary);margin:0 0 8px}
+
+.btn-pri{display:inline-flex;align-items:center;font:600 16px/1.4 var(--f-body);letter-spacing:0;color:var(--ink);background:var(--primary);border:0;border-radius:100px;min-height:44px;padding:10px 48px 10px 24px;position:relative;cursor:pointer;text-decoration:none;transition:background 200ms var(--ease),transform 200ms var(--ease)}
+.btn-pri::after{content:"\2192";position:absolute;right:22px;top:50%;transform:translateY(-52%);transition:transform 200ms var(--ease)}
+.btn-pri:hover{background:var(--primary-hover)}
+.btn-pri:hover::after{transform:translate(3px,-52%)}
+.btn-pri:active{transform:scale(.98)}
+
+@media (max-width:700px){
+  .page{padding-left:20px;padding-right:20px}
+  h1{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition-duration:120ms !important;animation:none !important}
+}
+</style>
+<link rel="stylesheet" href="css/explorer.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the explorer</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/"><img src="/assets/brand/logo.svg" width="52" height="52" alt=""><span class="brand-name">Chemical Process Engineering</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/calculators/">Calculators</a></li>
+        <li><a href="/lessons/">Lessons</a></li>
+        <li><a href="/data/" aria-current="page">Data</a></li>
+        <li><a href="/analysis/">Analysis</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <form class="site-search" action="/search/" method="get" role="search">
+      <label class="sr-only" for="site-q">Search the site</label>
+      <input type="search" id="site-q" name="q" placeholder="Search" autocomplete="off" enterkeyhint="search">
+      <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="7.5" cy="7.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m11.5 11.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+    </form>
+    <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="7.5" cy="7.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m11.5 11.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></a>
+  </div>
+</header>
+
+<main class="page" id="content">
+  <header class="header">
+    <p class="crumb"><a href="/data/">Data</a> / Canada energy data explorer</p>
+    <h1>Explore Canada’s energy use and emissions</h1>
+    <p class="standfirst">Pick a region, a sector and a table, then plot, compare and download the numbers. You can also profile one region, or test what replacing fossil fuels could change.</p>
+    <div class="byline">
+      <span><a class="author" href="/about/#authors">Alireza Lotfollahzade</a>, EIT</span>
+      <span>Updated 29 November 2026</span>
+      <span>NRCan data, <span data-cat="span">2000–2023</span></span>
+    </div>
+  </header>
+
+  <div id="explorer">
+  <p class="src">Source: Natural Resources Canada, Office of Energy Efficiency, <a href="https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm" rel="noopener"><cite>Comprehensive Energy Use Database</cite></a>, <span data-cat="span">2000–2023</span>. Secondary (end-use) energy. Non-commercial reproduction; not affiliated with or endorsed by Natural Resources Canada or the Government of Canada. <a href="#source" id="to-source">Source, terms and citation</a></p>
+  <noscript><p>The explorer needs JavaScript. The original tables are on the <a href="https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm">NRCan data page</a>.</p></noscript>
+
+  <div class="tabs" role="tablist" aria-label="Explorer sections">
+    <button role="tab" id="tab-explore" aria-controls="p-explore" aria-selected="true">Explore the data</button>
+    <button role="tab" id="tab-profile" aria-controls="p-profile" aria-selected="false" tabindex="-1">Region profile</button>
+    <button role="tab" id="tab-transition" aria-controls="p-transition" aria-selected="false" tabindex="-1">Net-zero transition</button>
+  </div>
+
+  <!-- EXPLORE -->
+  <section class="no-search" role="tabpanel" id="p-explore" aria-labelledby="tab-explore">
+    <p class="presets-label" id="presets-l">Start from an example</p>
+    <div class="presets" id="presets" role="group" aria-labelledby="presets-l"></div>
+    <div class="ex">
+      <aside class="ctrl" id="ctrl" tabindex="-1" aria-label="Chart builder">
+        <fieldset><legend>What to plot</legend>
+          <label class="f" for="sec">Sector</label><select id="sec"></select>
+          <label class="f" for="tq">Table <span id="tcount"></span></label>
+          <input type="search" id="tq" placeholder="Filter tables, e.g. heating, truck, offices">
+          <div class="opts topics" id="topic" role="radiogroup" aria-label="Table"></div>
+          <label class="f" for="block">Variable</label><select id="block"></select>
+          <label class="f" id="items-l">Rows to plot</label>
+          <input type="search" id="iq" placeholder="Filter rows" aria-labelledby="items-l">
+          <div class="opts" id="items" role="group" aria-labelledby="items-l"></div>
+          <div class="mini"><button type="button" data-items="all">All</button><button type="button" data-items="none">None</button><button type="button" data-items="top5">Top 5</button><button type="button" data-items="nototal">All but totals</button></div>
+        </fieldset>
+        <fieldset><legend>Regions</legend>
+          <div class="opts" id="regions" role="group" aria-label="Regions"></div>
+          <div class="mini"><button type="button" data-regs="ca">Canada</button><button type="button" data-regs="seven">7 regions</button><button type="button" data-regs="prov">Provinces</button><button type="button" data-regs="none">Clear</button></div>
+        </fieldset>
+        <fieldset><legend>How to show it</legend>
+          <label class="f" id="chart-l">Chart</label>
+          <div class="seg" id="chart" role="group" aria-labelledby="chart-l">
+            <button type="button" data-chart="line">Lines</button><button type="button" data-chart="area">Stacked area</button><button type="button" data-chart="bars">Stacked bars</button><button type="button" data-chart="rank">One year</button><button type="button" data-chart="heat">Heat map</button>
+          </div>
+          <label class="f" for="split">Panels</label>
+          <select id="split"><option value="none">One chart</option><option value="region">One panel per region</option><option value="item">One panel per row</option></select>
+          <label class="f" for="transform">Show</label>
+          <select id="transform">
+            <option value="value">Values</option><option value="index">Index (comparison year = 100)</option><option value="diff">Change from comparison year</option>
+            <option value="pct">% change from comparison year</option><option value="share">Share of the selected rows (%)</option><option value="yoy">% change from previous year</option>
+          </select>
+          <label class="f" for="per">Divide by (intensity)</label><select id="per"></select>
+          <label class="f" for="combine">Combine</label>
+          <select id="combine"><option value="none">Keep separate</option><option value="items">Add the selected rows</option><option value="regions">Add the selected regions</option></select>
+          <div class="row2"><div><label class="f" for="y0">From</label><select id="y0"></select></div><div><label class="f" for="y1">To</label><select id="y1"></select></div></div>
+          <div class="row2"><div><label class="f" for="base">Comparison year</label><select id="base"></select></div><div><label class="f" for="year">Year (one-year chart)</label><select id="year"></select></div></div>
+          <label class="chk"><input type="checkbox" id="shared" checked> Same scale in every panel</label>
+          <label class="chk"><input type="checkbox" id="trend"> Linear trend to 2035 with 95% band</label>
+        </fieldset>
+      </aside>
+      <section class="out" aria-live="polite">
+        <h2 id="x-title">Loading…</h2>
+        <p class="sub" id="x-sub"></p>
+        <p class="to-ctrl"><a href="#ctrl" id="to-ctrl">Choose what to plot</a></p>
+        <ul class="notes" id="x-notes"></ul>
+        <div class="chart" id="x-chart"><p class="loading">Loading data…</p></div>
+        <div class="legend" id="x-legend"></div>
+        <div class="actions">
+          <button type="button" class="btn-pri" id="dl-csv">Download CSV</button>
+          <button type="button" class="btn" id="dl-png">Download PNG</button>
+          <button type="button" class="btn" id="dl-svg">Download SVG</button>
+          <button type="button" class="btn" id="copy-link">Copy link to this view</button>
+        </div>
+        <div class="insights"><h3 class="h-sm">What the selection shows</h3><ul id="x-ins"></ul></div>
+        <h3>Summary statistics, <span id="x-win"></span></h3>
+        <div class="tblwrap" tabindex="0" role="region" aria-label="Summary statistics"><table id="x-stats"></table></div>
+        <details><summary>Data table</summary><div class="tblwrap" tabindex="0" role="region" aria-label="Data table"><table id="x-data"></table></div></details>
+        <p class="cite" id="x-cite"></p>
+      </section>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="no-search" role="tabpanel" id="p-profile" aria-labelledby="tab-profile" hidden>
+    <div class="bar">
+      <label>Region <select id="pf-reg"></select></label>
+      <label>Year <select id="pf-year"></select></label>
+      <label>Compare with <select id="pf-base"></select></label>
+      <label>Measure <select id="pf-measure"><option value="energy">Energy (PJ)</option><option value="ghg">GHG excl. electricity (Mt)</option></select></label>
+    </div>
+    <div class="kpis" id="pf-kpis"></div>
+    <div class="grid2">
+      <figure><div class="fnum">Figure 1. Sectors</div><h3 id="pf-t1"></h3><div class="chart" id="pf-c1"></div><figcaption>Energy by sector. <button type="button" class="btn" data-open="p1">Open in explorer</button></figcaption></figure>
+      <figure><div class="fnum">Figure 2. Emissions</div><h3 id="pf-t2"></h3><div class="chart" id="pf-c2"></div><figcaption>GHG excluding electricity-related emissions (power-plant emissions are not assigned to regions). <button type="button" class="btn" data-open="p2">Open in explorer</button></figcaption></figure>
+      <figure><div class="fnum">Figure 3. Largest end uses</div><h3 id="pf-t3"></h3><div class="chart" id="pf-c3"></div><figcaption>Residential and commercial end uses, industries and transport modes ranked together; labels show the change since the comparison year.</figcaption></figure>
+      <figure><div class="fnum">Figure 4. Fuel mix</div><h3 id="pf-t4"></h3><div class="chart" id="pf-c4"></div><figcaption>Share of each sector's energy by fuel group in the comparison year (lighter bars) and the chosen year.</figcaption></figure>
+      <figure><div class="fnum">Figure 5. Efficiency against Canada</div><h3 id="pf-t5"></h3><div class="chart" id="pf-c5"></div><figcaption>How far the region's intensity is from Canada's: above 0% (brown) is higher, below 0% (blue) is lower. Energy is per unit of activity; direct GHG is per TJ. Climate, building stock, vehicle mix and fuel mix all play a part.</figcaption></figure>
+      <figure><div class="fnum">Figure 6. Biggest movers</div><h3 id="pf-t6"></h3><div class="chart" id="pf-c6"></div><figcaption>Absolute change since the comparison year for the same end uses, industries and modes.</figcaption></figure>
+    </div>
+    <div class="actions"><button type="button" class="btn-pri" id="pf-csv">Download profile data (CSV)</button></div>
+    <details><summary>Data behind Figures 1 to 6</summary><div class="tblwrap" tabindex="0" role="region" aria-label="Profile data"><table id="pf-data" class="long"></table></div></details>
+    <p class="cite" id="pf-cite"></p>
+  </section>
+
+  <!-- TRANSITION -->
+  <section class="no-search" role="tabpanel" id="p-transition" aria-labelledby="tab-transition" hidden>
+    <p class="lead">Switch a share of each end use's fossil fuel to electricity, hydrogen or bio-fuels and see the energy system that results, following the approach of a net-zero energy system transition (NZEST) model. Results are illustrative: energy and emissions come from the CEUD for the region and year you choose; the efficiencies and the emissions of the new fuels are assumptions you can edit.</p>
+    <div class="bar">
+      <label>Region <select id="tr-reg"></select></label>
+      <label>Year <select id="tr-year"></select></label>
+      <label>Grid intensity of new electricity, g CO₂e/kWh <input type="number" id="tr-grid" min="0" max="1000" step="5" value="30"></label>
+      <label>Hydrogen, kg CO₂e/kg H₂ <input type="number" id="tr-h2" min="0" max="15" step="0.5" value="0"></label>
+      <label>Bio-fuels, g CO₂e/MJ <input type="number" id="tr-bio" min="0" max="100" step="5" value="0"></label>
+    </div>
+    <div class="presets" id="tr-presets"></div>
+    <div class="kpis" id="tr-kpis"></div>
+    <div class="tr-grid">
+      <div>
+        <h3 class="h-sm">End uses and the share of fossil fuel switched (%)</h3>
+        <div class="tblwrap" tabindex="0" role="region" aria-label="End uses"><table class="tr-table" id="tr-table"></table></div>
+        <details><summary>Technology assumptions (relative efficiency: J of new carrier per J of fossil fuel replaced)</summary><div class="tech" id="tr-tech"></div></details>
+        <ul class="notes" id="tr-warn"></ul>
+      </div>
+      <div>
+        <figure><div class="fnum">Figure 7. Energy by carrier</div><h3 id="tr-t1"></h3><div class="chart" id="tr-c1"></div><figcaption>Today (first bar of each sector) and after the switch (second bar), PJ.</figcaption></figure>
+        <figure><div class="fnum">Figure 8. Where emissions fall</div><h3 id="tr-t2"></h3><div class="chart" id="tr-c2"></div><figcaption>Net GHG reduction by end use: direct emissions avoided minus emissions from the new electricity, hydrogen and bio-fuels.</figcaption></figure>
+        <div class="actions"><button type="button" class="btn-pri" id="tr-csv">Download results (CSV)</button></div>
+      </div>
+    </div>
+    <p class="cite" id="tr-cite"></p>
+  </section>
+
+  <section class="sec" aria-labelledby="m-h">
+    <h2 id="m-h">Method and data notes</h2>
+    <h3 id="coverage">Coverage</h3>
+    <p><span data-cat="tables">283</span> tables (<span data-cat="series">6,917</span> data series) from <span data-cat="workbooks">44</span> NRCan workbooks: residential, commercial and institutional, industrial (10 industries, plus <span data-cat="detailed_industries">59</span> detailed industries for Canada), transportation (15 modes) and agriculture, for Canada, the Atlantic region and its four provinces, Quebec, Ontario, Manitoba, Saskatchewan, Alberta, British Columbia, the Territories, and British Columbia with the Territories. Which regions a table covers depends on NRCan's release; unavailable regions are greyed out.</p>
+    <h3 id="ghg-basis">GHG basis</h3>
+    <p>National tables include electricity-related emissions (power-plant emissions assigned to the sector that uses the electricity); regional tables exclude them. Every GHG variable is labelled "incl. electricity" or "excl. electricity". So that Canada can be compared with the regions on the same basis, Canada's "excl. electricity" series that NRCan does not publish are calculated as the sum of the seven regions and marked "derived".</p>
+    <h3 id="gaps">Gaps</h3>
+    <p>NRCan marks values suppressed for confidentiality as X and values not available as n.a. Both are shown as gaps (× on line charts). When rows or regions are added together and some parts are missing, the sum is flagged "some parts missing".</p>
+    <h3 id="intensities">Intensities and trends</h3>
+    <p>"Divide by" uses activity data from the same NRCan table (floor space, households, GDP, passenger-km, tonne-km) or the heating degree-day index, region by region; dividing by energy per household or per square metre reproduces NRCan's published intensities. The optional trend is an ordinary least-squares line over the years shown with a 95% prediction band: a description of the past, not a forecast.</p>
+    <h3 id="net-zero-method">Net-zero transition</h3>
+    <p>For each end use the fossil energy switched is multiplied by a relative efficiency (end-use efficiency of the fossil technology divided by that of the new one), following the NZEST relative-efficiency approach; for example a battery-electric car needs about 0.21 J of electricity per J of gasoline it replaces (76% vs 16% tank-to-wheel). Direct emissions avoided are the CEUD's emissions for that end use, in proportion to the fuel switched. Rail, off-road vehicles and motorcycles are assumed to burn diesel or gasoline because the CEUD gives their energy but not their fuel split. Electricity already used today is not re-costed.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="source">
+    <h2 id="source" tabindex="-1">Data source, terms of use and citation</h2>
+    <h3 id="nrcan-source">Source</h3>
+    <dl class="facts">
+      <dt>Title</dt><dd><cite>Comprehensive Energy Use Database</cite></dd>
+      <dt>Author organization</dt><dd>Natural Resources Canada (NRCan), Office of Energy Efficiency</dd>
+      <dt>NRCan data page</dt><dd><a href="https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm" rel="noopener">https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm</a></dd>
+      <dt>Data years</dt><dd><span data-cat="span">2000–2023</span></dd>
+      <dt>Downloaded</dt><dd><span data-cat="downloaded">22 November 2026</span>, <span data-cat="workbooks">44</span> workbooks. Release stamp: <span data-cat="release">&quot;Historical Database - November 2025&quot; on 12 of 44 workbooks (Transportation)</span>.</dd>
+    </dl>
+    <h3 id="non-commercial">Non-commercial reproduction</h3>
+    <p>This page reproduces NRCan data for <strong>non-commercial, educational purposes</strong>, following <a href="https://natural-resources.canada.ca/corporate/terms-conditions" rel="noopener">NRCan's terms and conditions</a>. ChemProcessEng does not sell the data or charge for access to it.</p>
+    <p>It reproduces data from an official work published by the Government of Canada, but it is <strong>not an official version</strong>. It has not been produced in affiliation with, or with the endorsement of, Natural Resources Canada or the Government of Canada.</p>
+    <h3 id="changes">What ChemProcessEng changed</h3>
+    <ul>
+      <li>The tables are reorganized, and some names are shortened in the menus. The citations under the Explore and Region profile results, and in every download, give NRCan's table numbers and complete titles.</li>
+      <li>Values are rounded to at least six significant digits. NRCan's "Shares" rows are left out, and the explorer calculates shares itself.</li>
+      <li>The labels "incl. electricity" and "excl. electricity" are added to the emissions data.</li>
+      <li>ChemProcessEng, not NRCan, calculated the Canada series marked "derived", the all-sector summary, combined rows and regions, "divide by" results, changes, shares, statistics, trends, the region profile's rankings and comparisons, and all net-zero transition results. The transition's efficiencies and emission factors for new fuels are assumptions, not NRCan data.</li>
+    </ul>
+    <p>To check accuracy, the first complete row of numbers in each of the <span data-cat="sheets">1,680</span> Excel tables is compared with the data used here at every update. Errors are still possible. NRCan also notes that "these tables might be subject to updates as new information becomes available". For official or current figures, use the <a href="https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm" rel="noopener">NRCan data page</a>.</p>
+    <h3 id="reuse">If you reuse a chart or download</h3>
+    <p>They contain NRCan data, so keep the citation and the notice with them and follow <a href="https://natural-resources.canada.ca/corporate/terms-conditions" rel="noopener">NRCan's terms</a>. Commercial redistribution of NRCan material needs NRCan's written permission first, and ChemProcessEng cannot give it.</p>
+    <h3 id="cite">How to cite</h3>
+    <p>NRCan's data (add the table number and complete title shown under the chart):</p>
+    <p class="cite-box"><span data-cat="citation">Natural Resources Canada, Office of Energy Efficiency. Comprehensive Energy Use Database, 2000–2023. https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm (downloaded 22 November 2026).</span></p>
+    <p>A chart or result from this page:</p>
+    <p class="cite-box">ChemProcessEng. Canada energy data explorer. https://chemprocesseng.com/data/energy-explorer/. Based on data from: <span data-cat="citation">Natural Resources Canada, Office of Energy Efficiency. Comprehensive Energy Use Database, 2000–2023. https://oee.nrcan.gc.ca/corporate/statistics/neud/dpa/menus/trends/comprehensive_tables/list.cfm (downloaded 22 November 2026).</span> Reproduced for non-commercial purposes; not produced in affiliation with, or with the endorsement of, Natural Resources Canada or the Government of Canada.</p>
+  </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-name">Chemical Process Engineering</div>
+      <p>Lessons, calculators and tools for chemical engineering students and engineers.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="/calculators/">Calculators</a></li>
+      <li><a href="/lessons/">Lessons</a></li>
+      <li><a href="/data/">Data</a></li>
+      <li><a href="/analysis/">Analysis</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="https://github.com/alotfi73">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/alireza-lm/" rel="me">LinkedIn</a></li>
+    </ul>
+    <p class="foot-contact">Found an error, or something on the site not working? Email <a href="mailto:support@chemprocesseng.com">support@chemprocesseng.com</a>.</p>
+    <p class="foot-note">Run by Alireza Lotfollahzade, EIT, in Metro Vancouver. Educational content: numbers are illustrative unless stated, and codes, standards and your company's specifications govern any real design.</p>
+  </div>
+</footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/model.js"></script>
+<script src="js/transition.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bbc96536d2864d1fa16dde773ff029ff"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

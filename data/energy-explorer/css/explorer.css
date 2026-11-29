@@ -1,0 +1,154 @@
+/* Canada energy data explorer. Every rule is limited to #explorer (or the tooltip it adds to the page), so nothing here
+   can change the site's navigation, search or footer. Colours and fonts come from the page's :root tokens (DESIGN.md). */
+
+#explorer{font-size:15px;line-height:1.55}
+#explorer [hidden]{display:none}
+#explorer .src{font-size:14px;color:var(--ink-subtle);margin:18px 0 0;max-width:var(--wide,1224px)}
+
+/* tabs */
+#explorer .tabs{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--rule);margin:36px 0 28px}
+#explorer .tabs button{border:0;background:none;font:400 16px/1.5 var(--f-body);color:var(--ink-muted);padding:10px 0;cursor:pointer;border-bottom:3px solid transparent;min-height:44px}
+#explorer .tabs button:hover{color:var(--ink)}
+#explorer .tabs button[aria-selected=true]{border-bottom-color:var(--chart-1);color:var(--ink);font-weight:600}
+
+/* buttons: small secondary (34 px, black outline, sienna label) and text buttons */
+#explorer .btn{display:inline-flex;align-items:center;min-height:34px;padding:4px 14px;border:1px solid var(--ink);border-radius:20px;background:transparent;color:var(--secondary);font:600 14px/1.4 var(--f-body);cursor:pointer;text-align:left}
+#explorer .btn:hover{background:var(--surface)}
+#explorer .mini{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+#explorer .mini button{border:0;background:none;padding:4px 0;font:400 14px/1.4 var(--f-body);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#explorer .mini button:hover{text-decoration-thickness:2px}
+#explorer .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+#explorer .presets-label{margin:0 0 8px;font-weight:600}
+#explorer .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:18px 0}
+
+/* fields */
+#explorer select,#explorer input[type=search],#explorer input[type=number]{font:400 14px/1.4 var(--f-body);letter-spacing:0;color:var(--ink);background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:7px 9px;width:100%;max-width:100%}
+#explorer input[type=checkbox],#explorer input[type=radio]{accent-color:var(--chart-1);flex:none;margin-top:4px}
+
+/* explore: controls beside the chart */
+#explorer .ex{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:start}
+#explorer .ctrl{background:var(--surface);border-radius:8px;padding:8px 20px 20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+#explorer .ctrl fieldset{border:0;margin:0;padding:16px 0 4px;min-width:0}
+#explorer .ctrl fieldset + fieldset{border-top:1px solid var(--border);margin-top:14px}
+#explorer .ctrl legend{float:left;width:100%;font:600 16px/1.4 var(--f-body);padding:0 0 8px}
+#explorer .to-ctrl{display:none;margin:8px 0 0}
+#explorer .ctrl legend + *{clear:both}
+#explorer .ctrl label.f{display:block;font-size:14px;color:var(--ink-muted);margin:12px 0 4px}
+#explorer .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#explorer .row2 > div{display:flex;flex-direction:column;justify-content:flex-end}
+#explorer .opts{max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px 9px;margin-top:8px}
+#explorer .opts label{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;padding:3px 0;cursor:pointer}
+#explorer .opts label.na{color:var(--ink-subtle);cursor:not-allowed}
+#explorer .opts small{color:var(--ink-subtle);font-size:13px}
+#explorer .opts.topics{max-height:270px;padding:0}
+#explorer .opts.topics label{padding:6px 9px;border-bottom:1px solid var(--border)}
+#explorer .opts.topics label:last-child{border-bottom:0}
+#explorer .opts.topics label:has(input:checked){background:var(--art-3)}
+#explorer .seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:20px;overflow:hidden;margin-top:4px}
+#explorer .seg button{flex:1 1 auto;border:0;background:transparent;color:var(--ink);font:400 14px/1.4 var(--f-body);padding:6px 10px;min-height:34px;cursor:pointer}
+#explorer .seg button[aria-pressed=true]{background:var(--primary);font-weight:600}
+#explorer .seg button:focus-visible{outline-offset:-3px}
+#explorer .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:12px}
+#explorer .chk + .chk{margin-top:6px}
+
+/* explore: output. Figures and tables follow DESIGN.md: a black rule above, no card around the chart */
+#explorer .out{min-width:0;border-top:1px solid var(--rule);padding-top:12px}
+#explorer .out h2{font:400 30px/1.25 var(--f-display);margin:0 0 6px}
+#explorer .sub{font-size:14px;color:var(--ink-muted);margin:0 0 10px}
+#explorer .out h3,#explorer h3.h-sm{font:600 19px/1.35 var(--f-body);margin:32px 0 10px}
+#explorer .notes{margin:8px 0 12px;padding:0;list-style:none}
+#explorer .notes li{font-size:14px;color:var(--ink-muted);border-left:2px solid var(--secondary);padding:1px 0 1px 12px;margin:6px 0;max-width:var(--measure,880px)}
+#explorer .chart{overflow-x:auto;padding:8px 0}
+#explorer .chart svg{display:block;width:100%;height:auto;overflow:visible}
+#explorer .chart.heat svg{width:auto;max-width:none}
+#explorer .loading{color:var(--ink-subtle);padding:20px 0;margin:0}
+#explorer .legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:14px;margin:8px 0}
+#explorer .legend .sub{margin:0}
+#explorer .legend button{display:inline-flex;align-items:center;border:0;border-radius:4px;background:none;color:var(--ink);font:400 14px/1.4 var(--f-body);padding:3px 5px;cursor:pointer}
+#explorer .legend button[aria-pressed=true]{background:var(--art-2);font-weight:600}
+#explorer .sw,.cx-tip .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;flex:none}
+#explorer .insights ul{margin:0;padding-left:20px;max-width:var(--measure,880px)}
+#explorer .insights li{margin:4px 0}
+#explorer .cx-multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:20px}
+#explorer .cx-multiples.wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}
+#explorer .cx-panel{min-width:0}
+#explorer .cx-panel h4{font:600 14px/1.4 var(--f-body);margin:0 0 4px}
+#explorer .cx-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:14px 0 0}
+#explorer .cx-legend .u{color:var(--ink-subtle)}
+#explorer .cite{font-size:13px;line-height:1.5;color:var(--ink-subtle);margin:20px 0 0;max-width:var(--measure,880px);overflow-wrap:anywhere}
+
+/* tables */
+#explorer .tblwrap{max-height:360px;overflow:auto}
+#explorer table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45;letter-spacing:0;font-variant-numeric:tabular-nums}
+#explorer th{position:sticky;top:0;z-index:1;background:var(--canvas);font-weight:600;font-size:13px;color:var(--ink-subtle);text-align:right;vertical-align:bottom;padding:8px;box-shadow:inset 0 -1px 0 var(--rule)}
+#explorer td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--border)}
+#explorer th:first-child,#explorer td:first-child{text-align:left;padding-left:0}
+#explorer .long th,#explorer .long td{text-align:left}
+#explorer .long th:nth-child(4),#explorer .long td:nth-child(4){text-align:right}
+#explorer td small{color:var(--ink-subtle)}
+#explorer details{margin:18px 0}
+#explorer summary{cursor:pointer;font-weight:600;padding:4px 0}
+
+/* region profile and net-zero transition */
+#explorer .bar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-end;margin:0 0 28px}
+#explorer .bar label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-muted);max-width:100%}
+#explorer .bar select,#explorer .bar input{width:auto;min-width:120px}
+#explorer .lead{max-width:var(--measure,880px);margin:0 0 24px;font-size:16px;line-height:1.65}
+#explorer .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;margin:0 0 40px}
+#explorer .kpi{background:var(--surface);border-radius:8px;padding:16px 18px}
+#explorer .kpi .lab,#explorer .kpi .cmp{font-size:14px;color:var(--ink-muted)}
+#explorer .kpi .val{font:300 30px/1.2 var(--f-display);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+#explorer .kpi .val small{font:400 14px/1.4 var(--f-body);color:var(--ink-muted)}
+#explorer .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 40px}
+#explorer figure{margin:0;border-top:1px solid var(--rule);padding-top:12px;min-width:0}
+#explorer figure .fnum{font-size:14px;color:var(--ink-subtle)}
+#explorer figure h3{font:600 19px/1.35 var(--f-body);margin:2px 0 8px}
+#explorer figcaption{font-size:13px;line-height:1.5;color:var(--ink-subtle);margin-top:8px}
+#explorer figcaption .btn{margin-top:10px}
+#explorer .tr-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+#explorer .tr-grid h3.h-sm{margin-top:0}
+#explorer .tr-grid figure + figure{margin-top:46px}
+#explorer .tr-grid .tblwrap{max-height:680px}
+#explorer .tr-table td input{width:64px;padding:5px 6px;text-align:right}
+#explorer .tr-table tr.grp td{font-weight:600;padding-top:16px;border-bottom-color:var(--border-strong)}
+#explorer .tr-table .pj,#explorer .tr-table .mt,#explorer .tr-table .ef{color:var(--ink-muted)}
+#explorer .tech{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:8px;align-items:center;font-size:14px;margin-top:10px}
+#explorer .tech select,#explorer .tech input{font-size:13px;padding:5px 6px}
+#explorer .tech .h{font-weight:600;color:var(--ink-subtle)}
+
+/* method and source */
+#explorer .sec{border-top:1px solid var(--rule);padding-top:14px;margin-top:84px;max-width:var(--wide,1224px);font-size:16px;line-height:1.65}
+#explorer .sec h2{font:400 30px/1.25 var(--f-display);margin:0 0 8px}
+#explorer .sec h3{font:600 19px/1.35 var(--f-body);margin:28px 0 8px}
+#explorer .sec p,#explorer .sec ul{max-width:var(--measure,880px);margin:0 0 16px}
+#explorer .sec ul{padding-left:20px}
+#explorer .sec li{margin-bottom:6px}
+#explorer .sec h2:focus{outline:none}
+#explorer .facts{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 20px;margin:0 0 16px;max-width:var(--measure,880px)}
+#explorer .facts dt{font-weight:600}
+#explorer .facts dd{margin:0;overflow-wrap:anywhere}
+#explorer .sec .cite-box{background:var(--surface);border-radius:4px;padding:14px 18px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+
+/* floats over the chart, so it takes the one soft shadow the design allows */
+.cx-tip{position:fixed;pointer-events:none;display:none;z-index:50;max-width:min(340px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:9px 12px;font:400 13px/1.5 var(--f-body);color:var(--ink)}
+.cx-tip .u{color:var(--ink-subtle)}
+
+@media (max-width:1080px){
+  #explorer .ex,#explorer .tr-grid{grid-template-columns:minmax(0,1fr)}
+  #explorer .ex .out{order:-1}
+  #explorer .to-ctrl{display:block}
+  #explorer .ctrl{position:static;max-height:none}
+}
+@media (max-width:860px){
+  #explorer .grid2{grid-template-columns:minmax(0,1fr)}
+  #explorer .tech{grid-template-columns:minmax(0,1fr)}
+  #explorer .tech .h:not(:first-child){display:none}
+}
+@media (max-width:700px){
+  #explorer .sec{margin-top:46px}
+  #explorer .facts{grid-template-columns:minmax(0,1fr);gap:0}
+  #explorer .facts dd{margin-bottom:10px}
+  #explorer .chart:not(.heat) svg{min-width:520px}
+  #explorer .cx-panel svg{min-width:0 !important}
+  #explorer .tr-table{min-width:620px}
+}
