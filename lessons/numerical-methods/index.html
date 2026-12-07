@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDM, FVM and FEM, with two worked examples · ChemProcessEng</title>
+<meta name="description" content="FDM, FVM and FEM explained and compared, with steady conduction and transient diffusion solved by hand with all three methods and checked.">
+
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="/assets/icons/site.webmanifest">
+<meta name="theme-color" content="#4c5157">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Chemical Process Engineering">
+<meta property="og:title" content="Finite difference, finite volume and finite element methods">
+<meta property="og:description" content="What each method does to a differential equation, when to use which, and two problems solved by hand with all three, down to the matrix A x = b.">
+<meta property="og:url" content="https://chemprocesseng.com/lessons/numerical-methods/">
+<meta property="og:image" content="https://chemprocesseng.com/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://chemprocesseng.com/lessons/numerical-methods/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Article",
+   "@id": "https://chemprocesseng.com/lessons/numerical-methods/#article",
+   "headline": "Finite difference, finite volume and finite element methods",
+   "description": "FDM, FVM and FEM explained and compared, with steady conduction and transient diffusion solved by hand with all three methods and checked.",
+   "image": "https://chemprocesseng.com/assets/brand/og-image.png",
+   "author": {"@type": "Person", "@id": "https://chemprocesseng.com/about/#alireza-lotfollahzade", "name": "Alireza Lotfollahzade", "url": "https://chemprocesseng.com/about/#authors"},
+   "publisher": {"@id": "https://chemprocesseng.com/#organization"},
+   "dateModified": "2026-12-06",
+   "mainEntityOfPage": "https://chemprocesseng.com/lessons/numerical-methods/",
+   "isPartOf": {"@id": "https://chemprocesseng.com/#website"},
+   "inLanguage": "en-CA"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://chemprocesseng.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Lessons", "item": "https://chemprocesseng.com/lessons/"},
+    {"@type": "ListItem", "position": 3, "name": "Finite difference, finite volume and finite element methods", "item": "https://chemprocesseng.com/lessons/numerical-methods/"}
+   ]
+  }
+ ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=Newsreader:opsz,wght@6..72,300;6..72,400&amp;family=Open+Sans:wght@300;400;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an edited technical report. Reading column with a sidenote rail, black rules above
+   sections, equations and matrices in white mono blocks, figures without frames. No page script. */
+:root{
+  --primary:#a6d7f0; --primary-hover:#8fcbe9; --secondary:#8f5a39;
+  --ink:#000; --ink-muted:#4d5459; --ink-subtle:#5f646a;
+  --interactive:#12647e; --brand-deep:#3a2206;
+  --canvas:#f5f7f8; --surface:#fff; --surface-sunken:#e6e9eb;
+  --border:#e5e7eb; --border-strong:#b1b5b9; --rule:#000;
+  --success:#006b48; --warning:#9e4200; --error:#b42318;
+  --chart-1:#12647e; --chart-2:#ab6528; --chart-3:#4676bf; --chart-muted:#b1b5b9; --chart-grid:#e6e9eb;
+  --f-display:"Newsreader", Georgia, "Times New Roman", serif;
+  --f-body:"Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease:cubic-bezier(0.4,0.14,0.3,1); --ease-enter:cubic-bezier(0,0,0.3,1);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--interactive);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0 0 1em}
+sub,sup{line-height:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--surface);padding:8px 12px}
+.skip:focus{left:12px;top:12px;z-index:10}
+
+/* Page frame */
+.page{max-width:var(--page-max,1440px);margin:0 auto;padding:0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,var(--measure,880px)) var(--sidenote,280px);gap:0 64px}
+.main-col{grid-column:1;min-width:0}
+.side{grid-column:2;font-size:14px;line-height:1.55;color:var(--ink-muted)}
+
+/* Header */
+.header{padding:40px 0 8px}
+.crumb{font-size:14px;color:var(--ink-subtle);margin-bottom:18px}
+.crumb a{color:var(--ink-subtle)}
+.marker{font-family:var(--f-display);font-size:15px;color:var(--secondary);letter-spacing:0.02em;margin:0 0 10px}
+h1{font-family:var(--f-display);font-weight:300;font-size:56px;line-height:1.12;letter-spacing:-0.01em;max-width:900px}
+.standfirst{font-size:19px;font-weight:300;line-height:1.6;color:var(--ink-muted);max-width:var(--measure,880px);margin:18px 0 22px}
+.byline{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--ink-subtle);padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);max-width:var(--wide,1224px)}
+.byline a.author{color:var(--ink);font-weight:600;text-decoration:none}
+.byline a.author:hover{text-decoration:underline}
+
+/* Sections */
+section{padding-top:84px}
+.sec-head{border-top:1px solid var(--rule);padding-top:18px;margin-bottom:24px}
+h2{font-family:var(--f-display);font-weight:300;font-size:40px;line-height:1.15;letter-spacing:-0.005em}
+h3{font-family:var(--f-body);font-weight:600;font-size:19px;line-height:1.35;margin:36px 0 10px}
+h4{font-family:var(--f-body);font-weight:600;font-size:16px;margin:26px 0 6px}
+.lead{font-size:19px;font-weight:300;line-height:1.6}
+ul.plain,ol.plain{padding-left:1.2em;margin:0 0 1em}
+ul.plain li,ol.plain li{margin-bottom:.45em}
+.key{border-left:2px solid var(--secondary);padding:2px 0 2px 16px;margin:18px 0 22px}
+.key strong{font-weight:600}
+
+/* Sidenotes and contents */
+.sn{border-left:2px solid var(--secondary);padding-left:14px;margin-bottom:22px}
+.sn strong{color:var(--ink);font-weight:600}
+.side .toc{list-style:none;padding:0;margin:0}
+.side .toc li{padding:6px 0;border-bottom:1px solid var(--border)}
+.side .toc a{text-decoration:none;color:var(--ink)}
+.side .toc a:hover{text-decoration:underline}
+.sticky{position:sticky;top:24px}
+
+/* Equations and matrices */
+.eq{font-family:var(--f-mono);font-size:14px;line-height:1.7;background:var(--surface);border-radius:4px;padding:14px 18px;margin:16px 0 20px;overflow-x:auto;display:flex;justify-content:space-between;align-items:center;gap:24px;white-space:nowrap}
+.eq .no{color:var(--ink-subtle)}
+.eq.stack{display:block}
+.eq.stack > span{display:block}
+.mrow{display:inline-flex;align-items:center;gap:10px}
+.eq table.mx{width:auto;border-collapse:separate;border-spacing:0;border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:4px;font-size:14px;line-height:1.5}
+.eq table.mx td{padding:1px 8px;border:0;text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
+.eq .lbl{color:var(--ink-subtle);font-size:13px}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+.steps{font-family:var(--f-mono);font-size:13.5px;line-height:1.8;background:var(--surface);border-radius:4px;padding:14px 18px 14px 40px;overflow-x:auto;margin:10px 0 18px;white-space:nowrap}
+.step{font-weight:600}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+thead th{font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--ink-subtle);text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:bottom}
+tbody td{padding:10px 12px 10px 0;border-bottom:1px solid var(--border);vertical-align:top}
+tbody th{font-weight:600;text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--border);vertical-align:top}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl-cap{font-size:13px;color:var(--ink-subtle);margin:6px 0 0}
+.c-fdm{color:var(--chart-1);font-weight:600}
+.c-fvm{color:var(--chart-2);font-weight:600}
+.c-fem{color:var(--chart-3);font-weight:600}
+
+/* Figures */
+figure{margin:32px 0;padding-top:12px;border-top:1px solid var(--rule)}
+figcaption.title{font-family:var(--f-body);font-weight:600;font-size:16px;margin-bottom:12px}
+figcaption.cap{font-size:13px;color:var(--ink-subtle);line-height:1.5;margin-top:10px}
+.figwrap{overflow-x:auto}
+.figwrap svg{display:block;width:100%;min-width:620px;height:auto}
+
+/* Example blocks */
+.given{font-size:14px;color:var(--ink-muted);background:var(--surface);border-radius:8px;padding:14px 18px;margin:12px 0 14px}
+.answer{border-left:2px solid var(--secondary);padding-left:14px;margin:14px 0}
+.btn-pri{display:inline-flex;align-items:center;font:600 16px/1.4 var(--f-body);letter-spacing:0;color:var(--ink);background:var(--primary);border:0;border-radius:100px;min-height:44px;padding:10px 48px 10px 24px;position:relative;cursor:pointer;text-decoration:none;transition:background 200ms var(--ease),transform 200ms var(--ease)}
+.btn-pri::after{content:"\2192";position:absolute;right:22px;top:50%;transform:translateY(-52%);transition:transform 200ms var(--ease)}
+.btn-pri:hover{background:var(--primary-hover)}
+.btn-pri:hover::after{transform:translate(3px,-52%)}
+.btn-pri:active{transform:scale(.98)}
+.sources{font-size:14px;line-height:1.55;padding-left:1.4em}
+.sources li{margin-bottom:6px}
+
+/* Responsive */
+@media (max-width:1000px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .side,.main-col{grid-column:1}
+  .side{margin:8px 0 0}
+  .sticky{position:static}
+  .side.toc-side{display:none}
+}
+@media (max-width:700px){
+  .page{padding-left:20px;padding-right:20px}
+  h1{font-size:38px}
+  h2{font-size:32px}
+  section{padding-top:46px}
+}
+@media (prefers-reduced-motion: reduce){ .btn-pri,.btn-pri::after{transition:none} }
+
+/* Site chrome (nav, search, footer, back-to-top) lives in /assets/css/site.css */
+</style>
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#content">Skip to the lesson</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/"><img src="/assets/brand/logo.svg" width="52" height="52" alt=""><span class="brand-name">Chemical Process Engineering</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/calculators/">Calculators</a></li>
+        <li><a href="/lessons/" aria-current="page">Lessons</a></li>
+        <li><a href="/data/">Data</a></li>
+        <li><a href="/analysis/">Analysis</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <form class="site-search" action="/search/" method="get" role="search">
+      <label class="sr-only" for="site-q">Search the site</label>
+      <input type="search" id="site-q" name="q" placeholder="Search" autocomplete="off" enterkeyhint="search">
+      <button type="submit" aria-label="Search"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="7.5" cy="7.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m11.5 11.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+    </form>
+    <a class="search-link" href="/search/" aria-label="Search the site"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="7.5" cy="7.5" r="5.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="m11.5 11.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></a>
+  </div>
+</header>
+
+<main class="page" id="content">
+  <header class="header">
+    <p class="crumb"><a href="/lessons/">Lessons</a> / Numerical methods</p>
+    <h1>Finite difference, finite volume and finite element methods</h1>
+    <p class="standfirst">What each method does to a differential equation, how they differ and when to use which, then two problems solved by hand three times over, down to the matrix a computer would solve.</p>
+    <div class="byline">
+      <span><a class="author" href="/about/#authors">Alireza Lotfollahzade</a>, EIT</span>
+      <span>Updated 6 December 2026</span>
+      <span>About 45 min read</span>
+      <span>Every number checked against a computer solution</span>
+    </div>
+  </header>
+
+  <!-- ============ 1. Why ============ -->
+  <section id="why" style="padding-top:48px">
+    <div class="grid">
+      <div class="main-col">
+        <p class="lead">Temperature in a wall, concentration in a catalyst pellet, velocity in a pipe and stress in a beam all obey differential equations. For simple shapes and constant properties you can solve them on paper. For real equipment you usually cannot, and you compute an approximate answer instead.</p>
+        <p>The finite difference (FDM), finite volume (FVM) and finite element (FEM) methods are the three standard ways to do that. This page explains each one from scratch, compares them, and then solves the same two problems with all three: steady heat conduction in a wall with internal heating, and transient diffusion into a porous slab. Every first step is done by hand so you can check each number, and every table on the page is the true output of the equations shown. The <a href="/analysis/numerical-methods-explorer/">FDM, FVM and FEM explorer</a> solves both examples in your browser and lets you change every input.</p>
+
+        <h3>The central idea</h3>
+        <p>Steady conduction in a wall that generates heat follows</p>
+        <div class="eq"><span>k · d²T/dx² + q̇ = 0</span><span class="no">(1)</span></div>
+        <p>which says that the way the temperature curve bends (d²T/dx²) is set by how much heat is generated (q̇). A continuous function T(x) has a value at infinitely many points, and a computer cannot handle infinitely many unknowns. So every numerical method does the same thing:</p>
+        <p class="key"><strong>Key idea.</strong> Replace the unknown function by a finite list of numbers (values at chosen points, or averages over small pieces), and replace the differential equation by a set of ordinary algebraic equations linking those numbers. The computer then solves the algebraic equations.</p>
+        <p>The three methods differ only in how they choose the numbers and how they turn the differential equation into algebraic equations.</p>
+
+        <h3>The five steps every method follows</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Step</th><th>What you do</th><th>In Example 1</th></tr></thead>
+          <tbody>
+            <tr><th>1. Model</th><td>Write the governing equation, the boundary conditions and, for time-dependent problems, the initial condition</td><td>k T″ + q̇ = 0; T = 100 °C at both faces</td></tr>
+            <tr><th>2. Discretize the domain</th><td>Split the region into small pieces: a grid of points, a set of cells or a mesh of elements</td><td>4 pieces of 10 mm</td></tr>
+            <tr><th>3. Discretize the equation</th><td>Approximate the differential equation on each piece, giving one algebraic equation per unknown</td><td>2T<sub>1</sub> − T<sub>2</sub> = 125, …</td></tr>
+            <tr><th>4. Assemble and solve</th><td>Collect the equations into a matrix system A x = b and solve it</td><td>MATLAB <code>A\b</code>, Python <code>numpy.linalg.solve</code></td></tr>
+            <tr><th>5. Check</th><td>Refine the grid until the answer stops changing, compare with known solutions, and check that mass and energy balances close</td><td>Error falls by 4× each time the grid is halved</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <aside class="side toc-side">
+        <div class="sticky">
+          <p class="marker">On this page</p>
+          <ul class="toc">
+            <li><a href="#why">Why numerical methods</a></li>
+            <li><a href="#background">Background ideas</a></li>
+            <li><a href="#fdm">Finite differences</a></li>
+            <li><a href="#fvm">Finite volumes</a></li>
+            <li><a href="#fem">Finite elements</a></li>
+            <li><a href="#compare">Comparing and choosing</a></li>
+            <li><a href="#example-1">Example 1: steady conduction</a></li>
+            <li><a href="#example-2">Example 2: transient diffusion</a></li>
+            <li><a href="#program">From equations to a program</a></li>
+            <li><a href="#summary">Summary</a></li>
+            <li><a href="#nomenclature">Nomenclature</a></li>
+            <li><a href="#sources">Further reading</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 2. Background ============ -->
+  <section id="background">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>Background ideas used by all three methods</h2></div>
+        <h3>The general conservation equation</h3>
+        <p>Most transport problems in chemical, mechanical and process engineering are special cases of one balance for a quantity ϕ (temperature, concentration, velocity):</p>
+        <div class="eq"><span>∂(ρϕ)/∂t + ∇·(ρ<b>u</b>ϕ) = ∇·(Γ∇ϕ) + S</span><span class="no">(2)</span></div>
+        <p>Read it term by term: rate of accumulation, plus the net amount carried out by the flow (convection), equals the net amount diffusing in, plus the amount generated.</p>
+
+        <h3>Boundary and initial conditions</h3>
+        <p>A differential equation alone has infinitely many solutions. The boundary conditions pick out the one that matches the physical situation.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Type</th><th>What is specified</th><th>Physical example</th></tr></thead>
+          <tbody>
+            <tr><th>Dirichlet (first kind)</th><td>The value on the boundary</td><td>Wall face held at 100 °C; surface concentration equal to the gas concentration</td></tr>
+            <tr><th>Neumann (second kind)</th><td>The gradient, i.e. the flux, on the boundary</td><td>Insulated face (dT/dx = 0); a line of symmetry; a known heat flux</td></tr>
+            <tr><th>Robin (third kind)</th><td>A relation between value and flux</td><td>Convective cooling: −k dT/dx = h<sub>c</sub>(T − T<sub>∞</sub>) at a face whose outward normal points in +x (x = L); at x = 0 the sign flips, +k dT/dx = h<sub>c</sub>(T − T<sub>∞</sub>)</td></tr>
+          </tbody>
+        </table></div>
+        <p>Time-dependent problems also need an initial condition: the value everywhere at t = 0.</p>
+
+        <h3>Taylor series: the tool behind derivative approximations</h3>
+        <p>If a smooth function f is known at x, its value a small distance h away is</p>
+        <div class="eq stack"><span>f(x + h) = f(x) + h f′(x) + (h²/2) f″(x) + (h³/6) f‴(x) + (h⁴/24) f⁗(x) + …</span><span>f(x − h) = f(x) − h f′(x) + (h²/2) f″(x) − (h³/6) f‴(x) + (h⁴/24) f⁗(x) − …</span></div>
+        <p>These two lines are all you need to build every finite-difference formula on this page. The terms thrown away when a formula is built are called the truncation error.</p>
+
+        <h3>Accuracy, order, stability and convergence</h3>
+        <ul class="plain">
+          <li><strong>Truncation error.</strong> The part of the exact equation that a discrete formula ignores. If it behaves like h², the method is second order: halving the grid spacing cuts the error by about 2² = 4. A first-order method only halves it.</li>
+          <li><strong>Consistency.</strong> As h → 0, the discrete equation turns back into the original differential equation.</li>
+          <li><strong>Stability.</strong> Small errors (round-off, initial errors) do not grow without bound as the calculation proceeds. This matters most for time stepping (<a href="#time">Example 2</a>).</li>
+          <li><strong>Convergence.</strong> The numerical answer approaches the exact answer as the grid is refined. For linear problems, consistency plus stability gives convergence (the Lax equivalence theorem).</li>
+        </ul>
+
+        <h3>Linear systems</h3>
+        <p>After discretization, every method on this page produces a set of linear equations</p>
+        <div class="eq"><span>A x = b</span><span class="no">(3)</span></div>
+        <p>where x is the list of unknowns (for example the temperatures at the grid points), A is the coefficient matrix (how each unknown is linked to its neighbours) and b holds the known quantities (sources, boundary values, values from the previous time step). In one dimension, with three-point stencils or linear elements, each unknown is linked only to its two neighbours, so A is tridiagonal: non-zero only on the main diagonal and the two diagonals beside it. In 2D and 3D the matrix is still mostly zeros (sparse), which is why large problems use sparse solvers.</p>
+      </div>
+      <aside class="side">
+        <div class="sn"><strong>Why “order” matters.</strong> Error ≈ C·h<sup>p</sup>, where p is the order. With similar constants C, a second-order method on 100 cells (h² = 10⁻⁴) beats a first-order method on 1000 cells (h = 10⁻³). Check the order of your own code by halving h and watching the error ratio: 4 means second order.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 3. FDM ============ -->
+  <section id="fdm">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>The finite difference method (FDM)</h2></div>
+        <p class="lead">FDM is the oldest and most direct method. The domain is covered by a regular grid of points (nodes), the unknown is stored only at those points, and each derivative is replaced by a difference quotient: a slope computed from neighbouring point values.</p>
+        <figure>
+          <figcaption class="title">Figure 1. The three methods store different numbers for the same domain</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 430" role="img" aria-label="How FDM, FVM and FEM represent the same one-dimensional domain" font-family="Open Sans, system-ui, sans-serif"><desc>Three rows. Top: five grid points, the two end points known, spacing h. Middle: four cells, each with one value at its centre and flux arrows at the faces. Bottom: five nodes with overlapping triangular hat functions, one per node, over four elements.</desc><defs><marker id="f1a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f646a"/></marker><marker id="f1b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ab6528"/></marker></defs><text x="0" y="22" font-size="14" fill="#000" text-anchor="start" font-weight="600">(a) Finite differences: values at grid points; derivatives become differences</text><line x1="110" x2="670" y1="72" y2="72" stroke="#000" stroke-width="1.5"/><circle cx="110" cy="72" r="7" fill="#fff" stroke="#12647e" stroke-width="2"/><text x="110" y="102" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₀</text><circle cx="250" cy="72" r="7" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="250" y="102" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₁</text><circle cx="390" cy="72" r="7" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="390" y="102" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₂</text><circle cx="530" cy="72" r="7" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="530" y="102" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₃</text><circle cx="670" cy="72" r="7" fill="#fff" stroke="#12647e" stroke-width="2"/><text x="670" y="102" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₄</text><path d="M254 46H386" stroke="#5f646a" stroke-width="1.2" marker-start="url(#f1a)" marker-end="url(#f1a)"/><text x="320" y="40" font-size="14" fill="#000" text-anchor="middle" font-style="italic">h</text><text x="0" y="152" font-size="14" fill="#000" text-anchor="start" font-weight="600">(b) Finite volumes: one average value per cell; fluxes balanced across the faces</text><rect x="110" y="186" width="140" height="40" fill="#f7efe8" stroke="#ab6528" stroke-width="1.5"/><rect x="174" y="200" width="12" height="12" fill="#ab6528"/><text x="180" y="250" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₁</text><rect x="250" y="186" width="140" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="314" y="200" width="12" height="12" fill="#ab6528"/><text x="320" y="250" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₂</text><rect x="390" y="186" width="140" height="40" fill="#f7efe8" stroke="#ab6528" stroke-width="1.5"/><rect x="454" y="200" width="12" height="12" fill="#ab6528"/><text x="460" y="250" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₃</text><rect x="530" y="186" width="140" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="594" y="200" width="12" height="12" fill="#ab6528"/><text x="600" y="250" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₄</text><path d="M88 174H128" stroke="#ab6528" stroke-width="2" marker-end="url(#f1b)"/><path d="M228 174H268" stroke="#ab6528" stroke-width="2" marker-end="url(#f1b)"/><path d="M368 174H408" stroke="#ab6528" stroke-width="2" marker-end="url(#f1b)"/><path d="M508 174H548" stroke="#ab6528" stroke-width="2" marker-end="url(#f1b)"/><path d="M648 174H688" stroke="#ab6528" stroke-width="2" marker-end="url(#f1b)"/><text x="700" y="178" font-size="12" fill="#ab6528" text-anchor="start">flux through each face</text><text x="0" y="300" font-size="14" fill="#000" text-anchor="start" font-weight="600">(c) Finite elements: the solution is a sum of simple “hat” functions on elements</text><path d="M110 328L250 384" fill="none" stroke="#4676bf" stroke-width="1.6" opacity="0.45"/><line x1="110" x2="110" y1="384" y2="328" stroke="#4676bf" stroke-dasharray="2 3" opacity=".6"/><path d="M110 384L250 328L390 384" fill="none" stroke="#4676bf" stroke-width="1.6" opacity="0.45"/><line x1="250" x2="250" y1="384" y2="328" stroke="#4676bf" stroke-dasharray="2 3" opacity=".6"/><path d="M250 384L390 328L530 384" fill="none" stroke="#4676bf" stroke-width="1.6" opacity="1"/><line x1="390" x2="390" y1="384" y2="328" stroke="#4676bf" stroke-dasharray="2 3" opacity=".6"/><path d="M390 384L530 328L670 384" fill="none" stroke="#4676bf" stroke-width="1.6" opacity="0.45"/><line x1="530" x2="530" y1="384" y2="328" stroke="#4676bf" stroke-dasharray="2 3" opacity=".6"/><path d="M530 384L670 328" fill="none" stroke="#4676bf" stroke-width="1.6" opacity="0.45"/><line x1="670" x2="670" y1="384" y2="328" stroke="#4676bf" stroke-dasharray="2 3" opacity=".6"/><line x1="110" x2="670" y1="384" y2="384" stroke="#000" stroke-width="1.5"/><circle cx="110" cy="384" r="6" fill="#4676bf"/><text x="110" y="414" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₀</text><text x="180" y="400" font-size="12" fill="#5f646a" text-anchor="middle">e1</text><circle cx="250" cy="384" r="6" fill="#4676bf"/><text x="250" y="414" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₁</text><text x="320" y="400" font-size="12" fill="#5f646a" text-anchor="middle">e2</text><circle cx="390" cy="384" r="6" fill="#4676bf"/><text x="390" y="414" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₂</text><text x="460" y="400" font-size="12" fill="#5f646a" text-anchor="middle">e3</text><circle cx="530" cy="384" r="6" fill="#4676bf"/><text x="530" y="414" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₃</text><text x="600" y="400" font-size="12" fill="#5f646a" text-anchor="middle">e4</text><circle cx="670" cy="384" r="6" fill="#4676bf"/><text x="670" y="414" font-size="14" fill="#000" text-anchor="middle" font-style="italic">T₄</text><text x="400" y="320" font-size="12" fill="#4676bf" text-anchor="start">N₂ (drawn dark)</text><text x="700" y="354" font-size="12" fill="#4676bf" text-anchor="start">Nᵢ = 1 at its own node,</text><text x="700" y="370" font-size="12" fill="#4676bf" text-anchor="start">0 at every other node</text></svg></div>
+          <figcaption class="cap">(a) FDM stores point values; open circles are known boundary values. (b) FVM stores one average per cell and balances the fluxes across the cell faces. (c) FEM builds the solution from hat functions, one per node, defined on elements.</figcaption>
+        </figure>
+
+        <h3>Building the difference formulas</h3>
+        <p>Let the grid points be x<sub>i</sub> = i·h with spacing h, and write f<sub>i</sub> = f(x<sub>i</sub>).</p>
+        <p><strong>Forward difference.</strong> Rearranging the first Taylor series:</p>
+        <div class="eq"><span>f′(x<sub>i</sub>) = (f<sub>i+1</sub> − f<sub>i</sub>)/h − (h/2) f″(x<sub>i</sub>) − …&nbsp;&nbsp;⇒&nbsp;&nbsp;f′<sub>i</sub> ≈ (f<sub>i+1</sub> − f<sub>i</sub>)/h,&nbsp;&nbsp;error ∼ h (first order)</span></div>
+        <p><strong>Backward difference.</strong> From the second series, f′<sub>i</sub> ≈ (f<sub>i</sub> − f<sub>i−1</sub>)/h, also first order.</p>
+        <p><strong>Central difference.</strong> Subtract the second series from the first; the f″ terms cancel:</p>
+        <div class="eq"><span>f(x + h) − f(x − h) = 2h f′(x) + (h³/3) f‴(x) + …&nbsp;&nbsp;⇒&nbsp;&nbsp;f′<sub>i</sub> ≈ (f<sub>i+1</sub> − f<sub>i−1</sub>)/(2h),&nbsp;&nbsp;error ∼ h²</span></div>
+        <p><strong>Second derivative.</strong> Add the two series; now the odd terms cancel:</p>
+        <div class="eq stack"><span>f(x + h) + f(x − h) = 2f(x) + h² f″(x) + (h⁴/12) f⁗(x) + …</span><span>⇒&nbsp;&nbsp;f″<sub>i</sub> ≈ (f<sub>i−1</sub> − 2f<sub>i</sub> + f<sub>i+1</sub>)/h²,&nbsp;&nbsp;error = −(h²/12) f⁗ ∼ h²&nbsp;&nbsp;&nbsp;(4)</span></div>
+        <p>This three-point formula is the core of FDM and is used in both examples.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Quantity</th><th>Formula</th><th class="r">Order</th></tr></thead>
+          <tbody>
+            <tr><th>f′<sub>i</sub>, forward</th><td class="mono">(f<sub>i+1</sub> − f<sub>i</sub>)/h</td><td class="r">1</td></tr>
+            <tr><th>f′<sub>i</sub>, backward</th><td class="mono">(f<sub>i</sub> − f<sub>i−1</sub>)/h</td><td class="r">1</td></tr>
+            <tr><th>f′<sub>i</sub>, central</th><td class="mono">(f<sub>i+1</sub> − f<sub>i−1</sub>)/(2h)</td><td class="r">2</td></tr>
+            <tr><th>f′<sub>0</sub>, one-sided</th><td class="mono">(−3f<sub>0</sub> + 4f<sub>1</sub> − f<sub>2</sub>)/(2h)</td><td class="r">2</td></tr>
+            <tr><th>f″<sub>i</sub>, central</th><td class="mono">(f<sub>i−1</sub> − 2f<sub>i</sub> + f<sub>i+1</sub>)/h²</td><td class="r">2</td></tr>
+            <tr><th>∇²f in 2D (5-point)</th><td class="mono">(f<sub>i−1,j</sub> + f<sub>i+1,j</sub> + f<sub>i,j−1</sub> + f<sub>i,j+1</sub> − 4f<sub>i,j</sub>)/h²</td><td class="r">2</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tbl-cap">Table 1. Finite-difference formulas on a uniform grid.</p>
+
+        <h3>Applying FDM to an equation</h3>
+        <ol class="plain">
+          <li>Place nodes 0, 1, …, N across the domain.</li>
+          <li>At every node where the value is unknown, write the differential equation and replace each derivative by its difference formula.</li>
+          <li>Each node now has one algebraic equation linking it to its neighbours. The pattern of neighbours used is called the stencil.</li>
+          <li>Insert the boundary conditions, collect the equations into A x = b and solve.</li>
+        </ol>
+
+        <h3>Boundary conditions in FDM</h3>
+        <ul class="plain">
+          <li><strong>Dirichlet:</strong> the node value is known, so it moves to the right-hand side b.</li>
+          <li><strong>Neumann (flux or symmetry):</strong> the boundary node is unknown. Two common approaches:
+            <ul class="plain">
+              <li><em>Ghost node.</em> Invent a fictitious node f<sub>−1</sub> outside the domain and use the central formula f′<sub>0</sub> ≈ (f<sub>1</sub> − f<sub>−1</sub>)/(2h). For a zero-gradient (symmetry or insulated) face this gives f<sub>−1</sub> = f<sub>1</sub>, which is substituted into the equation at node 0. It keeps second-order accuracy and is used in Example 2.</li>
+              <li><em>One-sided formula.</em> Set (−3f<sub>0</sub> + 4f<sub>1</sub> − f<sub>2</sub>)/(2h) equal to the specified gradient.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3>Strengths and limitations</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Strengths</th><th>Limitations</th></tr></thead>
+          <tbody>
+            <tr><td>Easiest method to understand and program</td><td>Needs a regular (structured) grid; irregular shapes need coordinate mapping</td></tr>
+            <tr><td>Very efficient on rectangles, cylinders and spheres</td><td>Conservation of mass and energy is not built in, so balances may not close exactly on coarse grids</td></tr>
+            <tr><td>Easy to raise the order of accuracy with wider stencils</td><td>Flux boundary conditions need extra care (ghost nodes)</td></tr>
+            <tr><td>Natural fit for 1D process models (packed beds, adsorption columns, tubular reactors, particle diffusion) and the method of lines</td><td>Local grid refinement is awkward</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <aside class="side">
+        <div class="sn"><strong>Stencil.</strong> The set of neighbouring points a formula uses. The three-point stencil for f″ links node i to i − 1 and i + 1 only, which is why the 1D matrices on this page are tridiagonal.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 4. FVM ============ -->
+  <section id="fvm">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>The finite volume method (FVM)</h2></div>
+        <p class="lead">FVM starts from the conservation law the differential equation came from, not from the equation itself. The domain is split into small control volumes (cells), and for each cell we write an exact balance.</p>
+        <p class="key"><strong>Key idea.</strong> Accumulation in the cell = what flows in through its faces − what flows out through its faces + what is generated inside.</p>
+        <p>The unknown stored for each cell is its average value, located at the cell centre. The only approximation is how the flux through each face is estimated from the neighbouring cell values. Because the flux leaving one cell through a shared face is exactly the flux entering its neighbour, mass, energy and momentum are conserved exactly on any mesh, coarse or fine. That is the main reason almost all commercial CFD codes are finite-volume codes.</p>
+
+        <h3>From the differential equation to the cell balance</h3>
+        <p>Take a cell P with west face w and east face e, neighbours W and E, and width Δx (in 1D the cell “volume” is Δx times a unit area). Integrating the steady diffusion–source equation d/dx(Γ dϕ/dx) + S = 0 over the cell gives</p>
+        <div class="eq"><span>∫<sub>w</sub><sup>e</sup> d/dx(Γ dϕ/dx) dx + ∫<sub>w</sub><sup>e</sup> S dx = 0&nbsp;&nbsp;⇒&nbsp;&nbsp;(Γ dϕ/dx)<sub>e</sub> − (Γ dϕ/dx)<sub>w</sub> + S̄ Δx = 0</span><span class="no">(5)</span></div>
+        <p>The integral of a derivative is the difference of the function at the two ends. In 2D and 3D the same step is the divergence theorem, which turns a volume integral into a sum of fluxes over the cell faces. Equation (5) is still exact; nothing has been approximated yet.</p>
+
+        <h3>Approximating the face fluxes</h3>
+        <p>Assume ϕ varies linearly between the two cell centres on either side of a face:</p>
+        <div class="eq"><span>(dϕ/dx)<sub>e</sub> ≈ (ϕ<sub>E</sub> − ϕ<sub>P</sub>)/δx<sub>PE</sub>,&nbsp;&nbsp;&nbsp;(dϕ/dx)<sub>w</sub> ≈ (ϕ<sub>P</sub> − ϕ<sub>W</sub>)/δx<sub>WP</sub></span></div>
+        <p>Substituting and grouping gives the standard FVM form, in Patankar’s notation:</p>
+        <div class="eq"><span>a<sub>P</sub>ϕ<sub>P</sub> = a<sub>W</sub>ϕ<sub>W</sub> + a<sub>E</sub>ϕ<sub>E</sub> + b,&nbsp;&nbsp;a<sub>W</sub> = Γ<sub>w</sub>/δx<sub>WP</sub>,&nbsp;&nbsp;a<sub>E</sub> = Γ<sub>e</sub>/δx<sub>PE</sub>,&nbsp;&nbsp;a<sub>P</sub> = a<sub>W</sub> + a<sub>E</sub>,&nbsp;&nbsp;b = S̄ Δx</span><span class="no">(6)</span></div>
+        <p>Each coefficient has a physical meaning: a<sub>E</sub> is the conductance between P and E. All the coefficients are positive, which keeps the solution physically sensible (bounded).</p>
+
+        <h3>Boundary conditions in FVM</h3>
+        <ul class="plain">
+          <li><strong>Specified flux (Neumann):</strong> the known flux is written straight into the face term of the boundary cell. A zero-flux (insulated or symmetry) face simply drops out. No ghost node is needed.</li>
+          <li><strong>Specified value (Dirichlet):</strong> the boundary face lies half a cell from the first cell centre, so the face gradient is (ϕ<sub>P</sub> − ϕ<sub>boundary</sub>)/(Δx/2). The conductance to the boundary is therefore twice that to an interior neighbour. This “2” appears in both examples.</li>
+        </ul>
+
+        <h3>Convection terms</h3>
+        <p>When a flow carries the quantity (the ρuϕ terms), the value of ϕ on each face must be estimated. Taking the average of the two neighbours (central differencing) is second order but gives unphysical oscillations when convection dominates diffusion, at cell Péclet numbers Pe = ρuΔx/Γ above 2. Taking the value from the upstream cell (upwind differencing) is always bounded but only first order, and it smears sharp fronts (“numerical diffusion”). Higher-order schemes such as QUICK are more accurate but not bounded: they can give small over- and undershoots. TVD schemes with flux limiters are higher order and bounded. The same choice between upwind, central and higher-order schemes appears in 1D dynamic simulators of adsorption columns and packed-bed reactors.</p>
+
+        <h3>Strengths and limitations</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Strengths</th><th>Limitations</th></tr></thead>
+          <tbody>
+            <tr><td>Exact local and global conservation on any mesh</td><td>Accuracy above second order is difficult on unstructured meshes</td></tr>
+            <tr><td>Works on unstructured meshes of any cell shape, so it handles complex geometry</td><td>Gradients and face values on distorted meshes need corrections</td></tr>
+            <tr><td>Flux boundary conditions are natural</td><td>Less natural for problems that are not conservation laws, such as structural mechanics</td></tr>
+            <tr><td>Robust for convection-dominated flow, shocks and multiphase flow</td><td></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <aside class="side">
+        <div class="sn"><strong>Cell average.</strong> The FVM unknown c<sub>P</sub> is defined so that c<sub>P</sub>·Δx is the amount stored in the cell. That is why an FVM model always gives an uptake that agrees with the flux through its boundary.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 5. FEM ============ -->
+  <section id="fem">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>The finite element method (FEM)</h2></div>
+        <p class="lead">FEM takes a different view. Instead of approximating derivatives or fluxes, it approximates the solution itself as a combination of simple, known functions.</p>
+        <div class="eq"><span>T(x) ≈ Σ<sub>j</sub> T<sub>j</sub> N<sub>j</sub>(x)</span><span class="no">(7)</span></div>
+        <p>The domain is split into elements: line segments in 1D, triangles or quadrilaterals in 2D, tetrahedra or bricks in 3D. Each N<sub>j</sub>(x) is a shape function (also called a basis or hat function). It equals 1 at its own node and 0 at every other node, and varies linearly in between (Figure 1c). The numbers T<sub>j</sub> are the unknowns, and because of that 1-at-its-own-node property they are exactly the nodal values.</p>
+        <p>An approximate T(x) cannot satisfy the differential equation at every point. FEM asks instead that the leftover error (the residual) be zero on average when weighted by a set of test (weight) functions. Choosing the test functions to be the same shape functions N<sub>i</sub> is the Galerkin method, the standard form of FEM.</p>
+
+        <h3>Step 1: strong form to weak form</h3>
+        <p>Write the equation with everything on one side, −d/dx(k dT/dx) − q̇ = 0 (the strong form). Multiply by a test function w(x) and integrate over the domain:</p>
+        <div class="eq"><span>∫<sub>0</sub><sup>L</sup> w [−d/dx(k dT/dx) − q̇] dx = 0</span></div>
+        <p>Now integrate by parts (the product rule run backwards, ∫w v′ dx = [w v] − ∫w′ v dx):</p>
+        <div class="eq"><span>∫<sub>0</sub><sup>L</sup> k (dw/dx)(dT/dx) dx = ∫<sub>0</sub><sup>L</sup> w q̇ dx + [w k dT/dx]<sub>0</sub><sup>L</sup></span><span class="no">(8)</span></div>
+        <p>This is the weak form. Two important things happened:</p>
+        <ul class="plain">
+          <li>Only first derivatives remain, so straight-line (linear) shape functions are good enough. Their second derivative is zero everywhere and would have been useless.</li>
+          <li>A boundary term [w k dT/dx] appeared. It is the heat flux at the ends. If a flux is prescribed there, it goes straight in: a <em>natural</em> boundary condition that needs no special treatment, and a zero-flux face makes the term vanish by itself. Prescribed values (Dirichlet) are imposed separately and are called <em>essential</em> boundary conditions.</li>
+        </ul>
+
+        <h3>Step 2: shape functions on one element</h3>
+        <p>For a 1D element from node 1 at x<sub>1</sub> to node 2 at x<sub>2</sub> = x<sub>1</sub> + h, use the local coordinate ξ = (x − x<sub>1</sub>)/h, which runs from 0 to 1:</p>
+        <div class="eq"><span>N<sub>1</sub> = 1 − ξ,&nbsp;&nbsp;N<sub>2</sub> = ξ,&nbsp;&nbsp;T(ξ) = T<sub>1</sub>N<sub>1</sub> + T<sub>2</sub>N<sub>2</sub>,&nbsp;&nbsp;dN<sub>1</sub>/dx = −1/h,&nbsp;&nbsp;dN<sub>2</sub>/dx = +1/h</span></div>
+        <figure>
+          <figcaption class="title">Figure 2. Any straight line between two nodal values is T₁N₁ + T₂N₂</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 250" role="img" aria-label="Linear shape functions on one element" font-family="Open Sans, system-ui, sans-serif"><desc>Left: N1 falls linearly from 1 to 0 across the element and N2 rises from 0 to 1. Right: the weighted sum T1 N1 plus T2 N2 is the straight line joining the two nodal values.</desc><line x1="70" x2="400" y1="190" y2="190" stroke="#e6e9eb"/><text x="62" y="194" font-size="12" fill="#5f646a" text-anchor="end">0</text><line x1="70" x2="400" y1="105" y2="105" stroke="#e6e9eb"/><text x="62" y="109" font-size="12" fill="#5f646a" text-anchor="end">0.5</text><line x1="70" x2="400" y1="20" y2="20" stroke="#e6e9eb"/><text x="62" y="24" font-size="12" fill="#5f646a" text-anchor="end">1</text><line x1="70" x2="70" y1="20" y2="190" stroke="#e6e9eb"/><text x="70" y="208" font-size="12" fill="#5f646a" text-anchor="middle">0</text><line x1="152.5" x2="152.5" y1="20" y2="190" stroke="#e6e9eb"/><text x="152.5" y="208" font-size="12" fill="#5f646a" text-anchor="middle">0.25</text><line x1="235" x2="235" y1="20" y2="190" stroke="#e6e9eb"/><text x="235" y="208" font-size="12" fill="#5f646a" text-anchor="middle">0.5</text><line x1="317.5" x2="317.5" y1="20" y2="190" stroke="#e6e9eb"/><text x="317.5" y="208" font-size="12" fill="#5f646a" text-anchor="middle">0.75</text><line x1="400" x2="400" y1="20" y2="190" stroke="#e6e9eb"/><text x="400" y="208" font-size="12" fill="#5f646a" text-anchor="middle">1</text><line x1="70" x2="400" y1="190" y2="190" stroke="#000"/><text x="235" y="230" font-size="13" fill="#000" text-anchor="middle">ξ = (x − x₁)/h</text><text x="26" y="105" font-size="13" fill="#000" text-anchor="middle" transform="rotate(-90 26 105)">Nᵢ(ξ)</text><path d="M70 20L400 190" fill="none" stroke="#4676bf" stroke-width="2.2"/><path d="M70 190L400 20" fill="none" stroke="#4676bf" stroke-width="2.2" stroke-dasharray="6 4"/><text x="109.6" y="31.9" font-size="13" fill="#4676bf" text-anchor="start">N₁ = 1 − ξ</text><text x="360.4" y="31.9" font-size="13" fill="#4676bf" text-anchor="end">N₂ = ξ</text><line x1="530" x2="530" y1="20" y2="190" stroke="#e6e9eb"/><text x="530" y="208" font-size="12" fill="#5f646a" text-anchor="middle">0</text><line x1="695" x2="695" y1="20" y2="190" stroke="#e6e9eb"/><text x="695" y="208" font-size="12" fill="#5f646a" text-anchor="middle">0.5</text><line x1="860" x2="860" y1="20" y2="190" stroke="#e6e9eb"/><text x="860" y="208" font-size="12" fill="#5f646a" text-anchor="middle">1</text><line x1="530" x2="860" y1="190" y2="190" stroke="#000"/><text x="695" y="230" font-size="13" fill="#000" text-anchor="middle">ξ</text><path d="M530 139L860 190" fill="none" stroke="#4676bf" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M530 190L860 54" fill="none" stroke="#4676bf" stroke-width="1.4" stroke-dasharray="3 3"/><path d="M530 139L860 54" fill="none" stroke="#000" stroke-width="2.4"/><circle cx="530" cy="139" r="5" fill="#000" stroke="#000" stroke-width="1.8"/><circle cx="860" cy="54" r="5" fill="#000" stroke="#000" stroke-width="1.8"/><text x="540" y="129" font-size="13" fill="#000" text-anchor="start">T₁</text><text x="850" y="42" font-size="13" fill="#000" text-anchor="end">T₂</text><text x="695" y="84.6" font-size="13" fill="#000" text-anchor="middle">T₁N₁ + T₂N₂</text><text x="734.6" y="161.1" font-size="12" fill="#4676bf" text-anchor="start">T₁N₁</text><text x="629" y="128.8" font-size="12" fill="#4676bf" text-anchor="start">T₂N₂</text></svg></div>
+          <figcaption class="cap">Linear shape functions on one element (left) and how they combine into the element’s temperature profile (right). T₁ = 0.3 and T₂ = 0.8 are illustrative.</figcaption>
+        </figure>
+
+        <h3>Step 3: element matrices</h3>
+        <p>Substituting T = ΣT<sub>j</sub>N<sub>j</sub> and w = N<sub>i</sub> into the weak form gives, for each element, a small matrix equation K<sup>e</sup>T<sup>e</sup> = f<sup>e</sup> with</p>
+        <div class="eq"><span>K<sup>e</sup><sub>ij</sub> = ∫<sub>element</sub> k (dN<sub>i</sub>/dx)(dN<sub>j</sub>/dx) dx,&nbsp;&nbsp;&nbsp;f<sup>e</sup><sub>i</sub> = ∫<sub>element</sub> N<sub>i</sub> q̇ dx</span><span class="no">(9)</span></div>
+        <p>K<sup>e</sup> is the element stiffness matrix (the name comes from structural mechanics, where FEM was born) and f<sup>e</sup> the element load vector. Time-dependent problems also get a mass matrix, M<sup>e</sup><sub>ij</sub> = ∫N<sub>i</sub>N<sub>j</sub> dx.</p>
+
+        <h3>Step 4: assembly</h3>
+        <p>Neighbouring elements share nodes. The global matrix is built by adding each element’s 2 × 2 matrix into the rows and columns of its two nodes; where two elements meet at a node, their contributions add. This scatter-and-add procedure is the same in 1D, 2D and 3D, and it is what lets FEM handle any mesh.</p>
+
+        <h3>Step 5: boundary conditions, solve, post-process</h3>
+        <p>Prescribed values are enforced by removing the rows of those nodes and moving their known values to the right-hand side. The remaining system is solved. Afterwards the removed rows give the reaction forces (in heat transfer, the heat flowing through the boundary), usually more accurately than differentiating the solution.</p>
+
+        <h3>Beyond 1D linear elements</h3>
+        <ul class="plain">
+          <li><strong>Higher-order elements</strong> (quadratic, cubic) use more nodes per element and curved shape functions. For smooth solutions, accuracy improves faster this way than by shrinking the elements (p-refinement).</li>
+          <li><strong>Isoparametric mapping</strong> maps every distorted element onto a reference square or triangle, so the same integrals are reused everywhere.</li>
+          <li><strong>Gauss quadrature</strong> evaluates the element integrals numerically when they cannot be done by hand.</li>
+          <li><strong>Adaptive meshing</strong> refines the mesh automatically where an error estimate is large.</li>
+        </ul>
+
+        <h3>Strengths and limitations</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Strengths</th><th>Limitations</th></tr></thead>
+          <tbody>
+            <tr><td>Handles arbitrarily complex geometry with unstructured meshes</td><td>The most mathematical machinery: weak forms, assembly, quadrature</td></tr>
+            <tr><td>Flux (natural) boundary conditions are automatic</td><td>Conservation holds globally but not cell by cell by default</td></tr>
+            <tr><td>Rigorous error theory; easy to raise the order; adaptive refinement</td><td>Standard Galerkin FEM oscillates in convection-dominated flow unless stabilised (SUPG and similar)</td></tr>
+            <tr><td>Natural framework for solid mechanics, vibration and multiphysics coupling</td><td>Larger and more costly matrices per unknown than FDM on simple shapes</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <aside class="side">
+        <div class="sn"><strong>Galerkin.</strong> Test functions equal to the shape functions. Other choices exist (Petrov–Galerkin, used for stabilised convection), but plain Galerkin is what “FEM” usually means.</div>
+        <div class="sn"><strong>Natural vs essential.</strong> Natural boundary conditions (fluxes) fall out of the weak form. Essential ones (values) must be forced on the unknowns.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 6. Compare ============ -->
+  <section id="compare">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>Comparing the three methods and choosing one</h2></div>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="max-width:var(--wide,1224px)"><table>
+      <thead><tr><th>Feature</th><th>Finite difference (FDM)</th><th>Finite volume (FVM)</th><th>Finite element (FEM)</th></tr></thead>
+      <tbody>
+        <tr><th>Starting point</th><td>The differential equation itself (strong form)</td><td>The integral conservation law over each cell</td><td>The weighted-integral (weak) form</td></tr>
+        <tr><th>What the unknowns are</th><td>Values at grid points</td><td>Average values in cells, stored at cell centres</td><td>Nodal values of a piecewise function defined everywhere</td></tr>
+        <tr><th>Core approximation</th><td>Derivatives become difference quotients (Taylor series)</td><td>Face fluxes estimated from neighbouring cells</td><td>Solution written as a sum of shape functions</td></tr>
+        <tr><th>Mesh</th><td>Structured (regular) grids</td><td>Structured or unstructured cells of any shape</td><td>Unstructured triangles, quads, tetrahedra, bricks</td></tr>
+        <tr><th>Complex geometry</th><td>Poor without coordinate mapping</td><td>Good</td><td>Excellent</td></tr>
+        <tr><th>Conservation</th><td>Not guaranteed in general</td><td>Exact, cell by cell and globally</td><td>Global (in the weak sense); not cell by cell by default</td></tr>
+        <tr><th>Flux and symmetry boundaries</th><td>Ghost nodes or one-sided formulas</td><td>Natural: written straight into the face balance</td><td>Natural: appear from integration by parts</td></tr>
+        <tr><th>Raising accuracy</th><td>Wider stencils</td><td>Higher-order face reconstruction (harder)</td><td>Higher-order elements, adaptive meshes</td></tr>
+        <tr><th>Effort to program</th><td>Lowest</td><td>Moderate</td><td>Highest</td></tr>
+        <tr><th>Typical applications</th><td>Heat and mass transfer in simple shapes; 1D process models (columns, beds, reactors, particles); wave propagation; option pricing</td><td>Fluid flow (CFD), combustion, multiphase flow, convective heat and mass transfer</td><td>Stress, deformation and vibration; conduction in complex parts; electromagnetics; coupled multiphysics</td></tr>
+        <tr><th>Typical software</th><td>Hand-written MATLAB or Python, method of lines with stiff ODE solvers, equation-oriented process simulators</td><td>ANSYS Fluent, OpenFOAM, STAR-CCM+</td><td>Abaqus, ANSYS Mechanical, COMSOL, FEniCS</td></tr>
+      </tbody>
+    </table></div>
+    <p class="tbl-cap">Table 2. FDM, FVM and FEM side by side.</p>
+    <div class="grid">
+      <div class="main-col">
+        <h3>A practical guide to choosing</h3>
+        <h4>Use FDM when</h4>
+        <ul class="plain">
+          <li>the geometry is a line, rectangle, cylinder or sphere that a regular grid fits naturally;</li>
+          <li>you want a model running quickly with little programming, or you are prototyping;</li>
+          <li>the problem is a 1D distributed model inside a larger process simulation (adsorption column, packed bed, plug-flow reactor with dispersion, diffusion in a pellet). Discretising space with FDM and passing the resulting ODEs to a stiff time integrator (MATLAB <code>ode15s</code>, SciPy <code>solve_ivp</code> with BDF) is the method of lines.</li>
+        </ul>
+        <h4>Use FVM when</h4>
+        <ul class="plain">
+          <li>the equation is a conservation law and exact balances matter (fluid flow, heat and species transport, reacting flow);</li>
+          <li>convection is strong, there are sharp fronts or shocks, or the flow is multiphase;</li>
+          <li>the geometry is complex and you are solving a fluid problem. This is the standard choice in CFD.</li>
+        </ul>
+        <h4>Use FEM when</h4>
+        <ul class="plain">
+          <li>the geometry is complex (curved boundaries, holes, fillets) or the mesh must be refined locally;</li>
+          <li>the problem is structural (stress, strain, buckling, vibration) or naturally posed as energy minimisation;</li>
+          <li>several physics are coupled (thermal stress, electro-thermal, poro-elastic), or you need higher-order accuracy and rigorous error control.</li>
+        </ul>
+        <p class="key"><strong>A useful observation.</strong> For simple diffusion problems on uniform 1D grids, the three methods give almost identical equations. The differences in the two examples below come almost entirely from where the unknowns sit and how the boundaries are treated. The methods diverge much more in 2D and 3D, on irregular meshes, and with convection.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. Example 1 ============ -->
+  <section id="example-1">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><p class="marker">Worked example 1</p><h2>Steady heat conduction with heat generation</h2></div>
+        <h3>Problem</h3>
+        <p>A flat plate (a plane wall) 40 mm thick generates heat uniformly inside it, for example an electrically heated element or a slab in which an exothermic reaction is occurring. Both faces are held at 100 °C. Find the temperature profile across the plate.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Quantity</th><th>Symbol</th><th class="r">Value</th><th>Unit</th></tr></thead>
+          <tbody>
+            <tr><td>Thickness</td><td>L</td><td class="r">0.04</td><td>m</td></tr>
+            <tr><td>Thermal conductivity</td><td>k</td><td class="r">20</td><td>W m⁻¹ K⁻¹</td></tr>
+            <tr><td>Volumetric heat generation</td><td>q̇</td><td class="r">5 × 10⁶</td><td>W m⁻³</td></tr>
+            <tr><td>Face temperatures</td><td>T(0) = T(L)</td><td class="r">100</td><td>°C</td></tr>
+          </tbody>
+        </table></div>
+        <p>The plate is wide compared with its thickness, so the temperature varies only with x (a 1D problem) and does not change with time (steady state).</p>
+
+        <h3>Deriving the governing equation</h3>
+        <p>Consider a thin slice of the plate between x and x + Δx, with unit face area. By Fourier’s law the heat flux in the +x direction is q<sub>x</sub> = −k dT/dx (W m⁻²). A steady energy balance on the slice reads heat in − heat out + heat generated = 0:</p>
+        <div class="eq"><span>q<sub>x</sub>(x) − q<sub>x</sub>(x + Δx) + q̇ Δx = 0</span></div>
+        <p>Dividing by Δx and letting Δx → 0 turns the difference into a derivative:</p>
+        <div class="eq"><span>−dq<sub>x</sub>/dx + q̇ = 0&nbsp;&nbsp;⇒&nbsp;&nbsp;k d²T/dx² + q̇ = 0,&nbsp;&nbsp;T(0) = T(L) = 100 °C</span><span class="no">(10)</span></div>
+
+        <h3>Exact solution, for checking</h3>
+        <p>Integrating twice and applying the two boundary conditions gives</p>
+        <div class="eq"><span>T(x) = T<sub>face</sub> + (q̇/2k)·x·(L − x) = 100 + 125 000·x·(0.04 − x)&nbsp;&nbsp;&nbsp;(°C, x in m)</span><span class="no">(11)</span></div>
+        <p>The maximum is at the centre: T(0.02) = 100 + 125 000 × 0.02 × 0.02 = 150 °C. The heat leaving each face is half of all the heat generated: q̇L/2 = 5 × 10⁶ × 0.04/2 = 1.0 × 10⁵ W m⁻². In real problems no exact solution is available; here it lets us measure each method’s error.</p>
+
+        <h3>Choosing the grid</h3>
+        <p>To keep every step checkable by hand we use only four pieces, each h = Δx = 10 mm = 0.01 m wide. FDM and FEM place unknowns at the nodes x = 0, 10, 20, 30, 40 mm, of which the two end nodes are known. FVM places one unknown at the centre of each of the four cells, x = 5, 15, 25, 35 mm.</p>
+        <figure>
+          <figcaption class="title">Figure 3. FDM and FEM share nodes; FVM unknowns sit between them</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 290" role="img" aria-label="Grids for Example 1" font-family="Open Sans, system-ui, sans-serif"><desc>Top: five nodes across the wall with the end nodes known. Bottom: four cells with one unknown at each centre.</desc><text x="0" y="20" font-size="14" fill="#000" text-anchor="start" font-weight="600">FDM and FEM: nodes 0 to 4 at 0, 10, 20, 30, 40 mm (h = 10 mm); nodes 0 and 4 are known</text><rect x="150" y="46" width="540" height="40" fill="#fff" stroke="#b1b5b9"/><circle cx="150.0" cy="66" r="8" fill="#fff" stroke="#12647e" stroke-width="2"/><text x="150" y="106" font-size="12" fill="#000" text-anchor="middle">node 0</text><text x="150" y="122" font-size="12" fill="#5f646a" text-anchor="middle">0 mm</text><circle cx="285.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="285" y="106" font-size="12" fill="#000" text-anchor="middle">node 1</text><text x="285" y="122" font-size="12" fill="#5f646a" text-anchor="middle">10 mm</text><circle cx="420.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="420" y="106" font-size="12" fill="#000" text-anchor="middle">node 2</text><text x="420" y="122" font-size="12" fill="#5f646a" text-anchor="middle">20 mm</text><circle cx="555.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="555" y="106" font-size="12" fill="#000" text-anchor="middle">node 3</text><text x="555" y="122" font-size="12" fill="#5f646a" text-anchor="middle">30 mm</text><circle cx="690.0" cy="66" r="8" fill="#fff" stroke="#12647e" stroke-width="2"/><text x="690" y="106" font-size="12" fill="#000" text-anchor="middle">node 4</text><text x="690" y="122" font-size="12" fill="#5f646a" text-anchor="middle">40 mm</text><text x="134" y="64" font-size="12" fill="#5f646a" text-anchor="end">T = 100 °C</text><text x="706" y="64" font-size="12" fill="#5f646a" text-anchor="start">T = 100 °C</text><text x="0" y="172" font-size="14" fill="#000" text-anchor="start" font-weight="600">FVM: four cells of Δx = 10 mm, unknowns at the centres 5, 15, 25, 35 mm</text><rect x="150.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="210.5" y="209" width="14" height="14" fill="#ab6528"/><text x="217.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 1</text><text x="217.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">5 mm</text><rect x="285.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="345.5" y="209" width="14" height="14" fill="#ab6528"/><text x="352.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 2</text><text x="352.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">15 mm</text><rect x="420.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="480.5" y="209" width="14" height="14" fill="#ab6528"/><text x="487.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 3</text><text x="487.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">25 mm</text><rect x="555.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="615.5" y="209" width="14" height="14" fill="#ab6528"/><text x="622.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 4</text><text x="622.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">35 mm</text><text x="134" y="220" font-size="12" fill="#5f646a" text-anchor="end">T = 100 °C</text><text x="706" y="220" font-size="12" fill="#5f646a" text-anchor="start">T = 100 °C</text></svg></div>
+          <figcaption class="cap">Grids for Example 1. Open circles are nodes whose value is known from the boundary condition.</figcaption>
+        </figure>
+
+        <h3 id="ex1-fdm">Solution by the finite difference method</h3>
+        <p><span class="step">Step 1. Write the equation at an interior node.</span> At node i the governing equation reads k T″(x<sub>i</sub>) + q̇ = 0.</p>
+        <p><span class="step">Step 2. Replace the derivative</span> with the central second difference, equation (4):</p>
+        <div class="eq"><span>k (T<sub>i−1</sub> − 2T<sub>i</sub> + T<sub>i+1</sub>)/h² + q̇ = 0</span></div>
+        <p><span class="step">Step 3. Tidy up.</span> Multiply by −h²/k:</p>
+        <div class="eq"><span>−T<sub>i−1</sub> + 2T<sub>i</sub> − T<sub>i+1</sub> = q̇h²/k = 5 × 10⁶ × (0.01)² / 20 = 500/20 = 25 °C</span></div>
+        <p><span class="step">Step 4. Write it for every unknown node</span> (i = 1, 2, 3), with T<sub>0</sub> = T<sub>4</sub> = 100:</p>
+        <div class="eq stack"><span>i = 1:&nbsp;&nbsp;−T<sub>0</sub> + 2T<sub>1</sub> − T<sub>2</sub> = 25</span><span>i = 2:&nbsp;&nbsp;−T<sub>1</sub> + 2T<sub>2</sub> − T<sub>3</sub> = 25</span><span>i = 3:&nbsp;&nbsp;−T<sub>2</sub> + 2T<sub>3</sub> − T<sub>4</sub> = 25</span></div>
+        <p><span class="step">Step 5. Move the known boundary values to the right.</span> T<sub>0</sub> and T<sub>4</sub> are known, so −T<sub>0</sub> becomes +100 on the right-hand side of the first equation, and likewise T<sub>4</sub> in the last:</p>
+        <div class="eq stack"><span>2T<sub>1</sub> − T<sub>2</sub> = 25 + 100 = 125</span><span>−T<sub>1</sub> + 2T<sub>2</sub> − T<sub>3</sub> = 25</span><span>−T<sub>2</sub> + 2T<sub>3</sub> = 25 + 100 = 125</span></div>
+        <p><span class="step">Step 6. Matrix form</span>, the equation you give MATLAB or Python:</p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>2</td><td>−1</td><td>0</td></tr><tr><td>−1</td><td>2</td><td>−1</td></tr><tr><td>0</td><td>−1</td><td>2</td></tr></table><table class="mx"><tr><td>T<sub>1</sub></td></tr><tr><td>T<sub>2</sub></td></tr><tr><td>T<sub>3</sub></td></tr></table> = <table class="mx"><tr><td>125</td></tr><tr><td>25</td></tr><tr><td>125</td></tr></table></span><span class="no">(12)</span></div>
+        <p><span class="step">Step 7. Solve</span> (by hand here). The problem is symmetric, so T<sub>3</sub> = T<sub>1</sub>. The middle equation becomes −2T<sub>1</sub> + 2T<sub>2</sub> = 25, so T<sub>2</sub> = T<sub>1</sub> + 12.5. Substituting into the first: 2T<sub>1</sub> − (T<sub>1</sub> + 12.5) = 125, so</p>
+        <p class="answer"><strong>T<sub>1</sub> = T<sub>3</sub> = 137.5 °C, T<sub>2</sub> = 150.0 °C.</strong></p>
+        <p>These equal the exact solution at the nodes. That is not luck: the error of the three-point formula is proportional to T⁗, and the exact solution here is a parabola, whose fourth derivative is zero. For any other profile there would be a small error that shrinks as h².</p>
+        <p><strong>General form for N intervals.</strong> With h = L/N and N − 1 unknowns, A has 2 on the diagonal and −1 on the two neighbouring diagonals; every entry of b is q̇h²/k, with T<sub>0</sub> added to the first entry and T<sub>N</sub> to the last.</p>
+
+        <h3 id="ex1-fvm">Solution by the finite volume method</h3>
+        <p><span class="step">Step 1. Integrate the balance over one cell.</span> For cell P (faces w and e, width Δx), integrate k T″ + q̇ = 0 from w to e:</p>
+        <div class="eq"><span>k (dT/dx)<sub>e</sub> − k (dT/dx)<sub>w</sub> + q̇ Δx = 0</span></div>
+        <p>In words: heat conducted into the cell through the east face, plus heat conducted in through the west face, plus heat generated in the cell, equals zero. (Since k dT/dx = −q<sub>x</sub>, the term k(dT/dx)<sub>e</sub> is the heat entering through the east face and −k(dT/dx)<sub>w</sub> the heat entering through the west face.) This is exact.</p>
+        <p><span class="step">Step 2. Approximate the face gradients</span> by straight lines between cell centres, which are Δx apart:</p>
+        <div class="eq"><span>(dT/dx)<sub>e</sub> ≈ (T<sub>E</sub> − T<sub>P</sub>)/Δx,&nbsp;&nbsp;&nbsp;(dT/dx)<sub>w</sub> ≈ (T<sub>P</sub> − T<sub>W</sub>)/Δx</span></div>
+        <p><span class="step">Step 3. Interior cells 2 and 3:</span></p>
+        <div class="eq"><span>(k/Δx)(T<sub>E</sub> − T<sub>P</sub>) − (k/Δx)(T<sub>P</sub> − T<sub>W</sub>) + q̇Δx = 0&nbsp;&nbsp;⇒&nbsp;&nbsp;(2k/Δx) T<sub>P</sub> = (k/Δx) T<sub>W</sub> + (k/Δx) T<sub>E</sub> + q̇Δx</span></div>
+        <p>Here a<sub>P</sub> = 2k/Δx, a<sub>W</sub> = a<sub>E</sub> = k/Δx and b = q̇Δx. With numbers, k/Δx = 20/0.01 = 2000 W m⁻² K⁻¹ and q̇Δx = 5 × 10⁶ × 0.01 = 50 000 W m⁻², so 4000 T<sub>P</sub> = 2000 T<sub>W</sub> + 2000 T<sub>E</sub> + 50 000. Dividing by 2000:</p>
+        <div class="eq"><span>−T<sub>W</sub> + 2T<sub>P</sub> − T<sub>E</sub> = 25</span></div>
+        <p><span class="step">Step 4. Boundary cells 1 and 4.</span> Cell 1’s west face is boundary A, where T<sub>A</sub> = 100 °C. The distance from the cell centre to that face is only Δx/2, so (dT/dx)<sub>w</sub> ≈ (T<sub>1</sub> − T<sub>A</sub>)/(Δx/2) = 2(T<sub>1</sub> − T<sub>A</sub>)/Δx, and the balance for cell 1 becomes</p>
+        <div class="eq"><span>(k/Δx)(T<sub>2</sub> − T<sub>1</sub>) − (2k/Δx)(T<sub>1</sub> − T<sub>A</sub>) + q̇Δx = 0&nbsp;&nbsp;⇒&nbsp;&nbsp;6000 T<sub>1</sub> = 2000 T<sub>2</sub> + 4000 × 100 + 50 000</span></div>
+        <p>Dividing by 2000: 3T<sub>1</sub> − T<sub>2</sub> = 200 + 25 = 225. Cell 4 is the mirror image: −T<sub>3</sub> + 3T<sub>4</sub> = 225.</p>
+        <p><span class="step">Step 5. Matrix form:</span></p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>3</td><td>−1</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>2</td><td>−1</td><td>0</td></tr><tr><td>0</td><td>−1</td><td>2</td><td>−1</td></tr><tr><td>0</td><td>0</td><td>−1</td><td>3</td></tr></table><table class="mx"><tr><td>T<sub>1</sub></td></tr><tr><td>T<sub>2</sub></td></tr><tr><td>T<sub>3</sub></td></tr><tr><td>T<sub>4</sub></td></tr></table> = <table class="mx"><tr><td>225</td></tr><tr><td>25</td></tr><tr><td>25</td></tr><tr><td>225</td></tr></table></span><span class="no">(13)</span></div>
+        <p>The 3 in the corners is the extra conductance to the boundary half a cell away.</p>
+        <p><span class="step">Step 6. Solve.</span> By symmetry T<sub>4</sub> = T<sub>1</sub> and T<sub>3</sub> = T<sub>2</sub>. Cell 2 then reads −T<sub>1</sub> + T<sub>2</sub> = 25, so T<sub>2</sub> = T<sub>1</sub> + 25. Cell 1: 3T<sub>1</sub> − (T<sub>1</sub> + 25) = 225, so</p>
+        <p class="answer"><strong>T<sub>1</sub> = T<sub>4</sub> = 125.0 °C, T<sub>2</sub> = T<sub>3</sub> = 150.0 °C.</strong></p>
+        <p><span class="step">Step 7. Check conservation.</span> Heat leaving through face A is k(T<sub>1</sub> − T<sub>A</sub>)/(Δx/2) = 20 × 25/0.005 = 1.0 × 10⁵ W m⁻², and the same through face B. The total, 2.0 × 10⁵ W m⁻², equals the heat generated, q̇L = 5 × 10⁶ × 0.04 = 2.0 × 10⁵ W m⁻², exactly, even on this coarse grid. This is FVM’s built-in conservation.</p>
+        <p><span class="step">Step 8. Accuracy.</span> The exact temperatures at the cell centres are 121.875 °C (cells 1 and 4) and 146.875 °C (cells 2 and 3), so every cell is 3.125 °C too high. The error comes from the half-cell straight-line gradient at the boundary. That gradient is only first-order accurate on its own (its error is about (Δx/4)T″ at the face), but because it acts in only one cell at each boundary, the overall error is still second order and falls by four each time the cells are halved:</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Number of cells</th><th class="r">4</th><th class="r">8</th><th class="r">16</th><th class="r">32</th></tr></thead>
+          <tbody><tr><td>Maximum error, °C</td><td class="r">3.125</td><td class="r">0.781</td><td class="r">0.195</td><td class="r">0.049</td></tr></tbody>
+        </table></div>
+        <p class="tbl-cap">Table 3. FVM error in Example 1 against the number of cells.</p>
+        <p><strong>General form for N cells.</strong> A has 2 on the diagonal (3 in the first and last positions) and −1 off the diagonal; b has q̇Δx²/k everywhere, plus 2T<sub>A</sub> in the first entry and 2T<sub>B</sub> in the last.</p>
+
+        <h3 id="ex1-fem">Solution by the finite element method</h3>
+        <p><span class="step">Step 1. Weak form.</span> Multiply −kT″ − q̇ = 0 by a test function w(x), integrate over the plate and integrate by parts, which gives equation (8). The last term contains the unknown heat fluxes at the two faces. Both face temperatures are prescribed, so those fluxes are not needed to find T; they are recovered at the end.</p>
+        <p><span class="step">Step 2. Elements and shape functions.</span> Four linear elements of length h = 0.01 m connect nodes (0,1), (1,2), (2,3) and (3,4). Inside each, N<sub>1</sub> = 1 − ξ, N<sub>2</sub> = ξ, dN<sub>1</sub>/dx = −1/h and dN<sub>2</sub>/dx = +1/h.</p>
+        <p><span class="step">Step 3. Element stiffness matrix.</span> The derivatives are constants, so each integral is a constant times the element length:</p>
+        <div class="eq stack"><span>K<sup>e</sup><sub>11</sub> = ∫<sub>0</sub><sup>h</sup> k(−1/h)(−1/h) dx = k/h,&nbsp;&nbsp;K<sup>e</sup><sub>12</sub> = K<sup>e</sup><sub>21</sub> = ∫<sub>0</sub><sup>h</sup> k(−1/h)(1/h) dx = −k/h,&nbsp;&nbsp;K<sup>e</sup><sub>22</sub> = k/h</span><span class="mrow">K<sup>e</sup> = (k/h)<table class="mx"><tr><td>1</td><td>−1</td></tr><tr><td>−1</td><td>1</td></tr></table> = <table class="mx"><tr><td>2000</td><td>−2000</td></tr><tr><td>−2000</td><td>2000</td></tr></table>&nbsp;W m⁻² K⁻¹</span></div>
+        <p><span class="step">Step 4. Element load vector.</span> Each shape function is a triangle of height 1 and base h, so its area is h/2:</p>
+        <div class="eq"><span class="mrow">f<sup>e</sup><sub>i</sub> = ∫<sub>0</sub><sup>h</sup> q̇ N<sub>i</sub> dx = q̇h/2&nbsp;&nbsp;⇒&nbsp;&nbsp;f<sup>e</sup> = (q̇h/2)<table class="mx"><tr><td>1</td></tr><tr><td>1</td></tr></table> = <table class="mx"><tr><td>25 000</td></tr><tr><td>25 000</td></tr></table>&nbsp;W m⁻²</span></div>
+        <p>Physically, each element’s generated heat (q̇h = 50 000 W m⁻²) is shared equally between its two nodes.</p>
+        <p><span class="step">Step 5. Assembly.</span> Each element adds its 2 × 2 block into the rows and columns of its own two nodes:</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Element</th><th>Global nodes</th><th>Adds +2000 to</th><th>Adds −2000 to</th><th>Adds 25 000 to F at</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>0, 1</td><td>K<sub>00</sub>, K<sub>11</sub></td><td>K<sub>01</sub>, K<sub>10</sub></td><td>nodes 0, 1</td></tr>
+            <tr><td>2</td><td>1, 2</td><td>K<sub>11</sub>, K<sub>22</sub></td><td>K<sub>12</sub>, K<sub>21</sub></td><td>nodes 1, 2</td></tr>
+            <tr><td>3</td><td>2, 3</td><td>K<sub>22</sub>, K<sub>33</sub></td><td>K<sub>23</sub>, K<sub>32</sub></td><td>nodes 2, 3</td></tr>
+            <tr><td>4</td><td>3, 4</td><td>K<sub>33</sub>, K<sub>44</sub></td><td>K<sub>34</sub>, K<sub>43</sub></td><td>nodes 3, 4</td></tr>
+          </tbody>
+        </table></div>
+        <p>Interior nodes belong to two elements, so their diagonal entries receive 2000 twice (4000) and their loads 25 000 twice (50 000). The assembled system, including the unknown boundary terms R<sub>0</sub> and R<sub>4</sub> from the integration by parts, is</p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>2000</td><td>−2000</td><td>0</td><td>0</td><td>0</td></tr><tr><td>−2000</td><td>4000</td><td>−2000</td><td>0</td><td>0</td></tr><tr><td>0</td><td>−2000</td><td>4000</td><td>−2000</td><td>0</td></tr><tr><td>0</td><td>0</td><td>−2000</td><td>4000</td><td>−2000</td></tr><tr><td>0</td><td>0</td><td>0</td><td>−2000</td><td>2000</td></tr></table><table class="mx"><tr><td>T<sub>0</sub></td></tr><tr><td>T<sub>1</sub></td></tr><tr><td>T<sub>2</sub></td></tr><tr><td>T<sub>3</sub></td></tr><tr><td>T<sub>4</sub></td></tr></table> = <table class="mx"><tr><td>25 000 + R<sub>0</sub></td></tr><tr><td>50 000</td></tr><tr><td>50 000</td></tr><tr><td>50 000</td></tr><tr><td>25 000 + R<sub>4</sub></td></tr></table></span></div>
+        <p>where R<sub>0</sub> = −k(dT/dx)<sub>x=0</sub> and R<sub>4</sub> = +k(dT/dx)<sub>x=L</sub>.</p>
+        <p><span class="step">Step 6. Apply the essential boundary conditions.</span> T<sub>0</sub> = T<sub>4</sub> = 100 are known. Delete rows 0 and 4 (they contain the unknown R’s), and in rows 1 to 3 move the known columns to the right: row 1 has −2000 T<sub>0</sub> = −200 000, which becomes +200 000 on the right.</p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>4000</td><td>−2000</td><td>0</td></tr><tr><td>−2000</td><td>4000</td><td>−2000</td></tr><tr><td>0</td><td>−2000</td><td>4000</td></tr></table><table class="mx"><tr><td>T<sub>1</sub></td></tr><tr><td>T<sub>2</sub></td></tr><tr><td>T<sub>3</sub></td></tr></table> = <table class="mx"><tr><td>50 000 + 200 000</td></tr><tr><td>50 000</td></tr><tr><td>50 000 + 200 000</td></tr></table> = <table class="mx"><tr><td>250 000</td></tr><tr><td>50 000</td></tr><tr><td>250 000</td></tr></table></span><span class="no">(14)</span></div>
+        <p>Dividing by 2000 gives 2T<sub>1</sub> − T<sub>2</sub> = 125, −T<sub>1</sub> + 2T<sub>2</sub> − T<sub>3</sub> = 25 and −T<sub>2</sub> + 2T<sub>3</sub> = 125, identical to the FDM equations. Hence</p>
+        <p class="answer"><strong>T<sub>1</sub> = T<sub>3</sub> = 137.5 °C, T<sub>2</sub> = 150.0 °C.</strong></p>
+        <p><span class="step">Step 7. Post-process: heat flux at the faces.</span> Return to the deleted row 0:</p>
+        <div class="eq"><span>2000 T<sub>0</sub> − 2000 T<sub>1</sub> = 25 000 + R<sub>0</sub>&nbsp;&nbsp;⇒&nbsp;&nbsp;R<sub>0</sub> = 2000(100 − 137.5) − 25 000 = −1.0 × 10⁵ W m⁻²</span></div>
+        <p>So k(dT/dx)<sub>0</sub> = 1.0 × 10⁵ W m⁻²: that much heat flows out of the left face, in the −x direction, which is exactly right. Differentiating the straight line in element 1 would give k(137.5 − 100)/0.01 = 75 000 W m⁻², 25 % low. Recovering fluxes from the reaction rows is a standard FEM technique and is much more accurate.</p>
+
+        <h3>Comparison of results</h3>
+        <figure>
+          <figcaption class="title">Figure 4. FDM and FEM are exact at the nodes; FVM is 3.125 °C high at every cell</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 370" role="img" aria-label="Example 1 temperature profile: exact solution and the four-piece solutions" font-family="Open Sans, system-ui, sans-serif"><desc>A parabola from 100 °C at both faces to 150 °C at the centre. FDM and FEM points sit on it at 10, 20 and 30 mm. FVM points at 5, 15, 25 and 35 mm sit 3.125 °C above it.</desc><line x1="78" x2="678" y1="292.92" y2="292.92" stroke="#e6e9eb"/><text x="70" y="296.92" font-size="12" fill="#5f646a" text-anchor="end">100</text><line x1="78" x2="678" y1="246.77" y2="246.77" stroke="#e6e9eb"/><text x="70" y="250.77" font-size="12" fill="#5f646a" text-anchor="end">110</text><line x1="78" x2="678" y1="200.62" y2="200.62" stroke="#e6e9eb"/><text x="70" y="204.62" font-size="12" fill="#5f646a" text-anchor="end">120</text><line x1="78" x2="678" y1="154.46" y2="154.46" stroke="#e6e9eb"/><text x="70" y="158.46" font-size="12" fill="#5f646a" text-anchor="end">130</text><line x1="78" x2="678" y1="108.31" y2="108.31" stroke="#e6e9eb"/><text x="70" y="112.31" font-size="12" fill="#5f646a" text-anchor="end">140</text><line x1="78" x2="678" y1="62.15" y2="62.15" stroke="#e6e9eb"/><text x="70" y="66.15" font-size="12" fill="#5f646a" text-anchor="end">150</text><line x1="78" x2="678" y1="16" y2="16" stroke="#e6e9eb"/><text x="70" y="20" font-size="12" fill="#5f646a" text-anchor="end">160</text><line x1="98.93" x2="98.93" y1="16" y2="316" stroke="#e6e9eb"/><text x="98.93" y="334" font-size="12" fill="#5f646a" text-anchor="middle">0</text><line x1="168.7" x2="168.7" y1="16" y2="316" stroke="#e6e9eb"/><text x="168.7" y="334" font-size="12" fill="#5f646a" text-anchor="middle">5</text><line x1="238.47" x2="238.47" y1="16" y2="316" stroke="#e6e9eb"/><text x="238.47" y="334" font-size="12" fill="#5f646a" text-anchor="middle">10</text><line x1="308.23" x2="308.23" y1="16" y2="316" stroke="#e6e9eb"/><text x="308.23" y="334" font-size="12" fill="#5f646a" text-anchor="middle">15</text><line x1="378" x2="378" y1="16" y2="316" stroke="#e6e9eb"/><text x="378" y="334" font-size="12" fill="#5f646a" text-anchor="middle">20</text><line x1="447.77" x2="447.77" y1="16" y2="316" stroke="#e6e9eb"/><text x="447.77" y="334" font-size="12" fill="#5f646a" text-anchor="middle">25</text><line x1="517.53" x2="517.53" y1="16" y2="316" stroke="#e6e9eb"/><text x="517.53" y="334" font-size="12" fill="#5f646a" text-anchor="middle">30</text><line x1="587.3" x2="587.3" y1="16" y2="316" stroke="#e6e9eb"/><text x="587.3" y="334" font-size="12" fill="#5f646a" text-anchor="middle">35</text><line x1="657.07" x2="657.07" y1="16" y2="316" stroke="#e6e9eb"/><text x="657.07" y="334" font-size="12" fill="#5f646a" text-anchor="middle">40</text><line x1="78" x2="678" y1="316" y2="316" stroke="#000"/><text x="378" y="356" font-size="13" fill="#000" text-anchor="middle">x (mm)</text><text x="34" y="166" font-size="13" fill="#000" text-anchor="middle" transform="rotate(-90 34 166)">T (°C)</text><path d="M98.93 292.92L101.73 288.31L104.54 283.74L107.34 279.22L110.15 274.74L112.95 270.31L115.76 265.93L118.56 261.6L121.37 257.31L124.17 253.06L126.98 248.87L129.78 244.72L132.59 240.62L135.39 236.56L138.2 232.55L141 228.59L143.81 224.67L146.61 220.8L149.42 216.98L152.22 213.2L155.02 209.48L157.83 205.79L160.63 202.16L163.44 198.57L166.24 195.02L169.05 191.53L171.85 188.08L174.66 184.67L177.46 181.32L180.27 178.01L183.07 174.74L185.88 171.53L188.68 168.36L191.49 165.23L194.29 162.16L197.1 159.13L199.9 156.14L202.7 153.21L205.51 150.32L208.31 147.47L211.12 144.68L213.92 141.92L216.73 139.22L219.53 136.56L222.34 133.95L225.14 131.39L227.95 128.87L230.75 126.4L233.56 123.98L236.36 121.6L239.17 119.27L241.97 116.98L244.78 114.75L247.58 112.55L250.39 110.41L253.19 108.31L255.99 106.26L258.8 104.26L261.6 102.3L264.41 100.39L267.21 98.52L270.02 96.7L272.82 94.93L275.63 93.21L278.43 91.53L281.24 89.9L284.04 88.31L286.85 86.77L289.65 85.28L292.46 83.84L295.26 82.44L298.07 81.09L300.87 79.78L303.67 78.52L306.48 77.31L309.28 76.15L312.09 75.03L314.89 73.95L317.7 72.93L320.5 71.95L323.31 71.02L326.11 70.13L328.92 69.29L331.72 68.5L334.53 67.75L337.33 67.05L340.14 66.4L342.94 65.8L345.75 65.24L348.55 64.72L351.36 64.26L354.16 63.84L356.96 63.47L359.77 63.14L362.57 62.86L365.38 62.63L368.18 62.44L370.99 62.3L373.79 62.21L376.6 62.16L379.4 62.16L382.21 62.21L385.01 62.3L387.82 62.44L390.62 62.63L393.43 62.86L396.23 63.14L399.04 63.47L401.84 63.84L404.64 64.26L407.45 64.72L410.25 65.24L413.06 65.8L415.86 66.4L418.67 67.05L421.47 67.75L424.28 68.5L427.08 69.29L429.89 70.13L432.69 71.02L435.5 71.95L438.3 72.93L441.11 73.95L443.91 75.03L446.72 76.15L449.52 77.31L452.33 78.52L455.13 79.78L457.93 81.09L460.74 82.44L463.54 83.84L466.35 85.28L469.15 86.77L471.96 88.31L474.76 89.9L477.57 91.53L480.37 93.21L483.18 94.93L485.98 96.7L488.79 98.52L491.59 100.39L494.4 102.3L497.2 104.26L500.01 106.26L502.81 108.31L505.61 110.41L508.42 112.55L511.22 114.75L514.03 116.98L516.83 119.27L519.64 121.6L522.44 123.98L525.25 126.4L528.05 128.87L530.86 131.39L533.66 133.95L536.47 136.56L539.27 139.22L542.08 141.92L544.88 144.68L547.69 147.47L550.49 150.32L553.3 153.21L556.1 156.14L558.9 159.13L561.71 162.16L564.51 165.23L567.32 168.36L570.12 171.53L572.93 174.74L575.73 178.01L578.54 181.32L581.34 184.67L584.15 188.08L586.95 191.53L589.76 195.02L592.56 198.57L595.37 202.16L598.17 205.79L600.98 209.48L603.78 213.2L606.58 216.98L609.39 220.8L612.19 224.67L615 228.59L617.8 232.55L620.61 236.56L623.41 240.62L626.22 244.72L629.02 248.87L631.83 253.06L634.63 257.31L637.44 261.6L640.24 265.93L643.05 270.31L645.85 274.74L648.66 279.22L651.46 283.74L654.27 288.31L657.07 292.92" fill="none" stroke="#000" stroke-width="2.2"/><rect x="163.6" y="172.44" width="10.2" height="10.2" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="303.13" y="57.05" width="10.2" height="10.2" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="442.67" y="57.05" width="10.2" height="10.2" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="582.2" y="172.44" width="10.2" height="10.2" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><circle cx="98.93" cy="292.92" r="8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="238.47" cy="119.85" r="8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="378" cy="62.15" r="8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="517.53" cy="119.85" r="8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="657.07" cy="292.92" r="8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><path d="M98.93 288.09L103.13 295.86L94.73 295.86Z" fill="#4676bf" stroke="#4676bf" stroke-width="1.8"/><path d="M238.47 115.02L242.67 122.79L234.27 122.79Z" fill="#4676bf" stroke="#4676bf" stroke-width="1.8"/><path d="M378 57.32L382.2 65.09L373.8 65.09Z" fill="#4676bf" stroke="#4676bf" stroke-width="1.8"/><path d="M517.53 115.02L521.73 122.79L513.33 122.79Z" fill="#4676bf" stroke="#4676bf" stroke-width="1.8"/><path d="M657.07 288.09L661.27 295.86L652.87 295.86Z" fill="#4676bf" stroke="#4676bf" stroke-width="1.8"/><text x="694" y="58.15" font-size="13" fill="#000" text-anchor="start" font-weight="600">exact</text><text x="694" y="75.15" font-size="12" fill="#5f646a" text-anchor="start">T = 100 + 125 000·x(0.04 − x)</text><circle cx="700" cy="145.23" r="7" fill="#fff" stroke="#12647e" stroke-width="1.8"/><path d="M700 140.86L703.8 147.89L696.2 147.89Z" fill="#4676bf" stroke="#4676bf" stroke-width="1.8"/><text x="714" y="149.23" font-size="13" fill="#12647e" text-anchor="start">FDM and FEM, at nodes</text><text x="714" y="165.23" font-size="12" fill="#5f646a" text-anchor="start">exact (137.5, 150, 137.5)</text><rect x="694.9" y="223.21" width="10.2" height="10.2" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><text x="714" y="232.31" font-size="13" fill="#ab6528" text-anchor="start">FVM, at cell centres</text><text x="714" y="248.31" font-size="12" fill="#5f646a" text-anchor="start">all 3.125 °C high</text></svg></div>
+          <figcaption class="cap">Example 1 with four pieces: exact profile, equation (11), and the three numerical solutions. Computed with the solvers behind the <a href="/analysis/numerical-methods-explorer/">explorer</a>.</figcaption>
+        </figure>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Location</th><th class="r">Exact</th><th class="r">FDM</th><th class="r">FVM</th><th class="r">FEM</th></tr></thead>
+          <tbody>
+            <tr><td>x = 5 mm (cell 1)</td><td class="r">121.875</td><td class="r">—</td><td class="r">125.000</td><td class="r">—</td></tr>
+            <tr><td>x = 10 mm (node 1)</td><td class="r">137.500</td><td class="r">137.500</td><td class="r">—</td><td class="r">137.500</td></tr>
+            <tr><td>x = 15 mm (cell 2)</td><td class="r">146.875</td><td class="r">—</td><td class="r">150.000</td><td class="r">—</td></tr>
+            <tr><td>x = 20 mm (node 2)</td><td class="r">150.000</td><td class="r">150.000</td><td class="r">—</td><td class="r">150.000</td></tr>
+            <tr><td>Face heat flux, W m⁻²</td><td class="r">1.0 × 10⁵</td><td class="r">7.5 × 10⁴ (two-point slope)<br>1.0 × 10⁵ (second-order one-sided)</td><td class="r">1.0 × 10⁵</td><td class="r">1.0 × 10⁵ (reaction)</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tbl-cap">Table 4. Example 1 temperatures in °C and face heat flux, four pieces.</p>
+        <h4>Lessons from Example 1</h4>
+        <ul class="plain">
+          <li>On a uniform 1D grid, FDM and linear FEM produce the same matrix, and because the heat generation is uniform, the same right-hand side. With a source that varies in x, the FEM load integrals differ from FDM’s point values. They differ in philosophy, not in this answer.</li>
+          <li>FVM stores values at different locations (cell centres) and needs half-cell conductances at the boundaries, which introduced a small, second-order error. Its energy balance still closes exactly.</li>
+          <li>Fluxes: FDM’s simple two-point slope is only first order at the boundary (75 000 W m⁻², 25 % low), but the second-order one-sided formula from Table 1 recovers the flux exactly here: k(−3T<sub>0</sub> + 4T<sub>1</sub> − T<sub>2</sub>)/(2h) = 20 × (−300 + 550 − 150)/0.02 = 1.0 × 10⁵ W m⁻². FVM gets the flux by construction; FEM recovers it from the reaction rows.</li>
+        </ul>
+      </div>
+      <aside class="side">
+        <div class="sn"><strong>Try it.</strong> In the <a href="/analysis/numerical-methods-explorer/">explorer</a>, switch Example 1 to the sine-shaped source q̇·sin(πx/L). FDM and FVM are then no longer exact at their points, while linear FEM stays exact at the nodes: a known property of 1D Galerkin FEM with constant k, as long as the load integrals are computed accurately.</div>
+        <div class="sn"><strong>Units check.</strong> q̇h²/k has units (W m⁻³)(m²)/(W m⁻¹ K⁻¹) = K, which is why every FDM right-hand side here is a temperature.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 8. Example 2 ============ -->
+  <section id="example-2">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><p class="marker">Worked example 2</p><h2>Transient diffusion into a porous slab</h2></div>
+        <p>Example 1 had no time dependence. Example 2 adds time and a symmetry (zero-flux) boundary, and shows how each method handles them. It also shows that the methods no longer give identical answers.</p>
+        <h3>Problem</h3>
+        <p>A porous slab, for example a sheet of adsorbent, catalyst or a membrane, is 2 mm thick and initially contains none of a gas species. At t = 0 both faces are suddenly exposed to the gas, which holds the concentration in the pores at the faces at c<sub>s</sub> = 10 mol m⁻³. The species diffuses inward. Find how the concentration inside the slab changes with time.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Quantity</th><th>Symbol</th><th class="r">Value</th><th>Unit</th></tr></thead>
+          <tbody>
+            <tr><td>Half-thickness</td><td>L</td><td class="r">1 × 10⁻³</td><td>m</td></tr>
+            <tr><td>Effective diffusivity</td><td>D</td><td class="r">1 × 10⁻⁹</td><td>m² s⁻¹</td></tr>
+            <tr><td>Surface concentration (t &gt; 0)</td><td>c<sub>s</sub></td><td class="r">10</td><td>mol m⁻³</td></tr>
+            <tr><td>Initial concentration</td><td>c(x, 0)</td><td class="r">0</td><td>mol m⁻³</td></tr>
+          </tbody>
+        </table></div>
+        <p><strong>Using symmetry.</strong> Both faces see the same conditions, so the profile is a mirror image about the mid-plane, where the slope is zero. We therefore solve only half the slab, 0 ≤ x ≤ L, with x = 0 at the centre and x = L at the surface. This halves the work and gives a zero-flux (Neumann) boundary to practise on.</p>
+
+        <h3>Deriving the governing equation</h3>
+        <p>Take a thin slice between x and x + Δx (unit area). The diffusive flux by Fick’s law is J = −D ∂c/∂x. A transient mass balance reads accumulation = in − out:</p>
+        <div class="eq stack"><span>(∂c/∂t) Δx = J(x) − J(x + Δx)&nbsp;&nbsp;→ (Δx → 0)&nbsp;&nbsp;∂c/∂t = D ∂²c/∂x²&nbsp;&nbsp;&nbsp;(15)</span><span>∂c/∂x = 0 at x = 0 (symmetry),&nbsp;&nbsp;c(L, t) = c<sub>s</sub>,&nbsp;&nbsp;c(x, 0) = 0</span></div>
+        <p><strong>Adsorbing solids.</strong> Here c is the concentration in the pores, and the solid itself does not take up the species. In a real adsorbent the adsorbed phase also accumulates. For a linear isotherm (q = Kc) the balance keeps exactly the same form, with D replaced by an apparent diffusivity D<sub>e</sub>/(ε + ρ<sub>p</sub>K), where D<sub>e</sub> is the effective pore diffusivity, ε the porosity and ρ<sub>p</sub> the particle density. You can read the D in this example as that apparent diffusivity.</p>
+
+        <h3>Exact solution, for checking</h3>
+        <p>This classic problem has a series solution (Crank, <cite>The Mathematics of Diffusion</cite>):</p>
+        <div class="eq"><span>c(x, t)/c<sub>s</sub> = 1 − (4/π) Σ<sub>n=0</sub><sup>∞</sup> [(−1)<sup>n</sup>/(2n + 1)] · exp[−(2n + 1)²π²Dt/(4L²)] · cos[(2n + 1)πx/(2L)]</span><span class="no">(16)</span></div>
+        <p>and the fraction of the final uptake reached at time t is</p>
+        <div class="eq"><span>c̄(t)/c<sub>s</sub> = 1 − Σ<sub>n=0</sub><sup>∞</sup> [8/((2n + 1)²π²)] · exp[−(2n + 1)²π²Dt/(4L²)]</span><span class="no">(17)</span></div>
+        <p>The natural time scale is L²/D = 1000 s; by then the slab is about 93 % saturated.</p>
+
+        <h3>Grid and time step</h3>
+        <p>As before we use four pieces: h = Δx = L/4 = 0.25 mm = 2.5 × 10⁻⁴ m. For FDM and FEM, node 0 is the centre (unknown) and node 4 is the surface (known, c<sub>4</sub> = c<sub>s</sub>), giving four unknowns c<sub>0</sub> to c<sub>3</sub>. For FVM the four unknowns are the cell-centre values c<sub>1</sub> to c<sub>4</sub> at x = 0.125, 0.375, 0.625 and 0.875 mm.</p>
+        <figure>
+          <figcaption class="title">Figure 5. The centre is now an unknown with a zero-flux condition</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 290" role="img" aria-label="Grids for Example 2" font-family="Open Sans, system-ui, sans-serif"><desc>Top: five nodes from the centre (zero flux) to the surface; the surface node is known. Bottom: four cells with unknowns at their centres.</desc><text x="0" y="20" font-size="14" fill="#000" text-anchor="start" font-weight="600">FDM and FEM: nodes 0 to 4 at 0 to 1 mm (h = 0.25 mm); node 0 unknown, node 4 known (c = cₛ)</text><rect x="150" y="46" width="540" height="40" fill="#fff" stroke="#b1b5b9"/><circle cx="150.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="150" y="106" font-size="12" fill="#000" text-anchor="middle">node 0</text><text x="150" y="122" font-size="12" fill="#5f646a" text-anchor="middle">0.00 mm</text><circle cx="285.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="285" y="106" font-size="12" fill="#000" text-anchor="middle">node 1</text><text x="285" y="122" font-size="12" fill="#5f646a" text-anchor="middle">0.25 mm</text><circle cx="420.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="420" y="106" font-size="12" fill="#000" text-anchor="middle">node 2</text><text x="420" y="122" font-size="12" fill="#5f646a" text-anchor="middle">0.50 mm</text><circle cx="555.0" cy="66" r="8" fill="#12647e" stroke="#12647e" stroke-width="2"/><text x="555" y="106" font-size="12" fill="#000" text-anchor="middle">node 3</text><text x="555" y="122" font-size="12" fill="#5f646a" text-anchor="middle">0.75 mm</text><circle cx="690.0" cy="66" r="8" fill="#fff" stroke="#12647e" stroke-width="2"/><text x="690" y="106" font-size="12" fill="#000" text-anchor="middle">node 4</text><text x="690" y="122" font-size="12" fill="#5f646a" text-anchor="middle">1.00 mm</text><text x="134" y="64" font-size="12" fill="#5f646a" text-anchor="end">no flux</text><text x="134" y="80" font-size="12" fill="#5f646a" text-anchor="end">(centre)</text><text x="706" y="64" font-size="12" fill="#5f646a" text-anchor="start">c = cₛ = 10 mol/m³</text><text x="706" y="80" font-size="12" fill="#5f646a" text-anchor="start">(gas side)</text><text x="0" y="172" font-size="14" fill="#000" text-anchor="start" font-weight="600">FVM: four cells of Δx = 0.25 mm, unknowns at the centres</text><rect x="150.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="210.5" y="209" width="14" height="14" fill="#ab6528"/><text x="217.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 1</text><text x="217.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">0.125 mm</text><rect x="285.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="345.5" y="209" width="14" height="14" fill="#ab6528"/><text x="352.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 2</text><text x="352.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">0.375 mm</text><rect x="420.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="480.5" y="209" width="14" height="14" fill="#ab6528"/><text x="487.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 3</text><text x="487.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">0.625 mm</text><rect x="555.0" y="196" width="135.0" height="40" fill="#fff" stroke="#ab6528" stroke-width="1.5"/><rect x="615.5" y="209" width="14" height="14" fill="#ab6528"/><text x="622.5" y="256" font-size="12" fill="#000" text-anchor="middle">cell 4</text><text x="622.5" y="272" font-size="12" fill="#5f646a" text-anchor="middle">0.875 mm</text><text x="134" y="220" font-size="12" fill="#5f646a" text-anchor="end">no flux</text><text x="706" y="220" font-size="12" fill="#5f646a" text-anchor="start">c = cₛ</text></svg></div>
+          <figcaption class="cap">Grids for Example 2. The centre (x = 0) is a zero-flux symmetry plane; the surface (x = L) is held at c<sub>s</sub>.</figcaption>
+        </figure>
+
+        <h3 id="time">How to handle the time derivative</h3>
+        <p>All three methods treat time the same way: the solution is advanced in small steps Δt, with t<sup>n</sup> = nΔt. Write c<sub>i</sub><sup>n</sup> for the value at point i and time step n. The time derivative is approximated by</p>
+        <div class="eq"><span>∂c/∂t ≈ (c<sub>i</sub><sup>n+1</sup> − c<sub>i</sub><sup>n</sup>)/Δt</span></div>
+        <p>The question is at which time level the spatial term D ∂²c/∂x² is evaluated:</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Scheme</th><th>Spatial term taken at</th><th>Character</th></tr></thead>
+          <tbody>
+            <tr><th>Explicit (forward Euler)</th><td>old time n (known)</td><td>Each new value is computed directly, with no matrix to solve, for FDM, FVM and lumped-mass FEM. Stable only if r ≤ 1/2 for those three; consistent-mass FEM needs r ≤ 1/6 and still solves with its mass matrix every step. First order in time.</td></tr>
+            <tr><th>Implicit (backward Euler)</th><td>new time n + 1 (unknown)</td><td>A matrix system must be solved each step, but it is stable for any Δt. First order in time.</td></tr>
+            <tr><th>Crank–Nicolson</th><td>average of n and n + 1</td><td>Stable and second order in time; can show small oscillations after an abrupt start.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tbl-cap">Table 5. Time-stepping schemes.</p>
+        <p>Here r is the mesh Fourier number,</p>
+        <div class="eq"><span>r = DΔt/h²</span><span class="no">(18)</span></div>
+        <p>which compares the time step with the time diffusion needs to cross one grid spacing. The explicit limit r ≤ 1/2 means Δt ≤ h²/(2D) = (2.5 × 10⁻⁴)²/(2 × 10⁻⁹) = 31.25 s on our grid. Because the explicit time step must shrink with h², fine grids quickly need enormous numbers of steps, which is the main reason implicit schemes are preferred for diffusion problems.</p>
+        <p>The r ≤ 1/2 rule holds for FDM, FVM and lumped-mass FEM. The consistent mass matrix of FEM couples neighbouring nodes, which lowers its explicit limit to r ≤ 1/6 (about 10 s here). The exact largest stable steps on this 4-piece grid, from the largest eigenvalue of M⁻¹K, are 32.5 s for FDM and FVM and 11.7 s for consistent-mass FEM. FVM also has a milder restriction: its surface cell carries the coefficient (1 − 3r) in the explicit update, so for 1/3 &lt; r ≤ 1/2 that cell overshoots and zig-zags for a few steps before settling (at r = 0.45 it jumps to 9.0 mol m⁻³ in the first step and falls back to 5.85 in the second).</p>
+        <p>In this example we use the implicit (backward Euler) scheme with Δt = 25 s, so</p>
+        <div class="eq"><span>r = (1 × 10⁻⁹)(25)/(2.5 × 10⁻⁴)² = 2.5 × 10⁻⁸/6.25 × 10⁻⁸ = 0.4</span></div>
+
+        <h3 id="ex2-fdm">Solution by the finite difference method</h3>
+        <p><span class="step">Step 1. Discretise in space and time.</span> At interior node i, evaluating the spatial term at the new time level:</p>
+        <div class="eq"><span>(c<sub>i</sub><sup>n+1</sup> − c<sub>i</sub><sup>n</sup>)/Δt = D (c<sub>i−1</sub><sup>n+1</sup> − 2c<sub>i</sub><sup>n+1</sup> + c<sub>i+1</sub><sup>n+1</sup>)/h²</span></div>
+        <p><span class="step">Step 2. Rearrange.</span> Multiply by Δt, use r = DΔt/h² and put all the unknowns (time n + 1) on the left:</p>
+        <div class="eq stack"><span>−r c<sub>i−1</sub><sup>n+1</sup> + (1 + 2r) c<sub>i</sub><sup>n+1</sup> − r c<sub>i+1</sub><sup>n+1</sup> = c<sub>i</sub><sup>n</sup>&nbsp;&nbsp;&nbsp;(i = 1, 2, 3)</span><span>with r = 0.4:&nbsp;&nbsp;−0.4 c<sub>i−1</sub><sup>n+1</sup> + 1.8 c<sub>i</sub><sup>n+1</sup> − 0.4 c<sub>i+1</sub><sup>n+1</sup> = c<sub>i</sub><sup>n</sup></span></div>
+        <p><span class="step">Step 3. Symmetry boundary at node 0 (ghost node).</span> Node 0 is unknown, but the formula needs a neighbour c<sub>−1</sub> that lies outside the slab. Imagine a ghost node there. The zero-slope condition written with a central difference is (c<sub>1</sub> − c<sub>−1</sub>)/(2h) = 0, so c<sub>−1</sub> = c<sub>1</sub>: the profile is a mirror image. Substituting into the node-0 equation:</p>
+        <div class="eq"><span>(1 + 2r) c<sub>0</sub><sup>n+1</sup> − 2r c<sub>1</sub><sup>n+1</sup> = c<sub>0</sub><sup>n</sup>&nbsp;&nbsp;⇒&nbsp;&nbsp;1.8 c<sub>0</sub><sup>n+1</sup> − 0.8 c<sub>1</sub><sup>n+1</sup> = c<sub>0</sub><sup>n</sup></span></div>
+        <p><span class="step">Step 4. Surface boundary.</span> Node 4 is known (c<sub>4</sub> = 10), so in the node-3 equation the term −r c<sub>4</sub> = −0.4 × 10 = −4 moves to the right: −0.4 c<sub>2</sub><sup>n+1</sup> + 1.8 c<sub>3</sub><sup>n+1</sup> = c<sub>3</sub><sup>n</sup> + 4.</p>
+        <p><span class="step">Step 5. Matrix form</span>, valid for every time step:</p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>1.8</td><td>−0.8</td><td>0</td><td>0</td></tr><tr><td>−0.4</td><td>1.8</td><td>−0.4</td><td>0</td></tr><tr><td>0</td><td>−0.4</td><td>1.8</td><td>−0.4</td></tr><tr><td>0</td><td>0</td><td>−0.4</td><td>1.8</td></tr></table><table class="mx"><tr><td>c<sub>0</sub></td></tr><tr><td>c<sub>1</sub></td></tr><tr><td>c<sub>2</sub></td></tr><tr><td>c<sub>3</sub></td></tr></table><sup>n+1</sup> = <table class="mx"><tr><td>c<sub>0</sub></td></tr><tr><td>c<sub>1</sub></td></tr><tr><td>c<sub>2</sub></td></tr><tr><td>c<sub>3</sub></td></tr></table><sup>n</sup> + <table class="mx"><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>4</td></tr></table></span><span class="no">(19)</span></div>
+        <p>A never changes, so it is built once; only the right-hand side is updated each step.</p>
+        <p><span class="step">Step 6. First time step by hand</span> (t = 0 → 25 s). At n = 0 all c<sup>0</sup> = 0, so b = [0, 0, 0, 4]<sup>T</sup>. Solve by eliminating from the top:</p>
+        <div class="steps">row 0:&nbsp;&nbsp;c<sub>0</sub> = (0.8/1.8) c<sub>1</sub> = 0.4444 c<sub>1</sub><br>row 1:&nbsp;&nbsp;−0.4(0.4444 c<sub>1</sub>) + 1.8 c<sub>1</sub> − 0.4 c<sub>2</sub> = 0&nbsp;&nbsp;⇒&nbsp;&nbsp;1.6222 c<sub>1</sub> = 0.4 c<sub>2</sub>&nbsp;&nbsp;⇒&nbsp;&nbsp;c<sub>1</sub> = 0.24658 c<sub>2</sub><br>row 2:&nbsp;&nbsp;−0.4(0.24658 c<sub>2</sub>) + 1.8 c<sub>2</sub> − 0.4 c<sub>3</sub> = 0&nbsp;&nbsp;⇒&nbsp;&nbsp;1.70137 c<sub>2</sub> = 0.4 c<sub>3</sub>&nbsp;&nbsp;⇒&nbsp;&nbsp;c<sub>2</sub> = 0.23510 c<sub>3</sub><br>row 3:&nbsp;&nbsp;−0.4(0.23510 c<sub>3</sub>) + 1.8 c<sub>3</sub> = 4&nbsp;&nbsp;⇒&nbsp;&nbsp;1.70596 c<sub>3</sub> = 4&nbsp;&nbsp;⇒&nbsp;&nbsp;c<sub>3</sub> = 2.3447</div>
+        <p class="answer">Back-substituting: <strong>c<sub>2</sub> = 0.5513, c<sub>1</sub> = 0.1359, c<sub>0</sub> = 0.0604 mol m⁻³.</strong> This top-down elimination of a tridiagonal matrix is the Thomas algorithm, the fastest way to solve such systems.</p>
+        <p><span class="step">Step 7. March in time.</span> Use c<sup>1</sup> as the “old” values, rebuild b = c<sup>1</sup> + [0, 0, 0, 4]<sup>T</sup>, solve again for c<sup>2</sup>, and so on: 40 steps reach t = 1000 s.</p>
+        <p><strong>The explicit alternative.</strong> Evaluating the spatial term at time n gives a formula with no matrix at all, c<sub>i</sub><sup>n+1</sup> = r c<sub>i−1</sub><sup>n</sup> + (1 − 2r) c<sub>i</sub><sup>n</sup> + r c<sub>i+1</sub><sup>n</sup>. After the first step only node 3 has changed: c<sub>3</sub><sup>1</sup> = 0.4 × 10 = 4.0. Each step is cheap, but if r exceeds 0.5 the coefficient (1 − 2r) turns negative and the solution oscillates and blows up.</p>
+
+        <h3 id="ex2-fvm">Solution by the finite volume method</h3>
+        <p><span class="step">Step 1. Integrate over a cell and over one time step.</span> FVM never uses the differential equation at a point. It integrates it twice, first over the cell (space), then over the time step, and only the second integration needs an approximation.</p>
+        <p>(a) Because D is constant, the diffusion term is the derivative of a flux: ∂c/∂t = D ∂²c/∂x² = ∂/∂x(D ∂c/∂x).</p>
+        <p>(b) Integrate over cell P, from its west face w to its east face e. On the left, the faces do not move, so the time derivative comes outside the integral, and the integral of c over the cell is the cell average times the width (this defines the cell average c<sub>P</sub>; c<sub>P</sub>Δx is the amount stored in the cell, per unit area). On the right, the integral of a derivative is the function at the end minus the function at the start:</p>
+        <div class="eq"><span>Δx · dc<sub>P</sub>/dt = D(∂c/∂x)<sub>e</sub> − D(∂c/∂x)<sub>w</sub></span><span class="no">(20)</span></div>
+        <p>This is still exact: it is a mass balance on the cell. With Fick’s law, D(∂c/∂x)<sub>e</sub> = −J<sub>e</sub> is the rate at which species enters through the east face (moving towards the centre), and D(∂c/∂x)<sub>w</sub> = −J<sub>w</sub> is the rate at which it leaves through the west face, deeper into the slab. Rate of change of stored amount = in through e − out through w.</p>
+        <p>(c) Integrate over one time step, from t<sup>n</sup> to t<sup>n+1</sup>. The left side is exact: Δx(c<sub>P</sub><sup>n+1</sup> − c<sub>P</sub><sup>n</sup>). On the right we do not know how the fluxes vary during the step, so we assume they stay at their end-of-step values (the implicit, backward Euler choice, matching FDM):</p>
+        <div class="eq"><span>Δx (c<sub>P</sub><sup>n+1</sup> − c<sub>P</sub><sup>n</sup>) = Δt [D(∂c/∂x)<sub>e</sub> − D(∂c/∂x)<sub>w</sub>]<sup>n+1</sup></span></div>
+        <p>Taking the fluxes at the start of the step, […]<sup>n</sup>, would give the explicit scheme; averaging the start and end values gives Crank–Nicolson. The only remaining approximation is the face gradients.</p>
+        <p><span class="step">Step 2. Face gradients</span> from neighbouring cell centres, then divide by Δx and use r = DΔt/Δx² = 0.4:</p>
+        <div class="eq"><span>c<sub>P</sub><sup>n+1</sup> − c<sub>P</sub><sup>n</sup> = r [(c<sub>E</sub> − c<sub>P</sub>) − (c<sub>P</sub> − c<sub>W</sub>)]<sup>n+1</sup></span></div>
+        <p><span class="step">Step 3. Interior cells 2 and 3</span>, the same as FDM: −0.4 c<sub>W</sub> + 1.8 c<sub>P</sub> − 0.4 c<sub>E</sub> = c<sub>P</sub><sup>n</sup>.</p>
+        <p><span class="step">Step 4. Cell 1 (centre, zero flux).</span> Its west face is the symmetry plane, where the flux is zero. That term simply disappears, and no ghost node is needed:</p>
+        <div class="eq"><span>c<sub>1</sub><sup>n+1</sup> − c<sub>1</sub><sup>n</sup> = r (c<sub>2</sub> − c<sub>1</sub>)<sup>n+1</sup>&nbsp;&nbsp;⇒&nbsp;&nbsp;(1 + r) c<sub>1</sub><sup>n+1</sup> − r c<sub>2</sub><sup>n+1</sup> = c<sub>1</sub><sup>n</sup>&nbsp;&nbsp;⇒&nbsp;&nbsp;1.4 c<sub>1</sub> − 0.4 c<sub>2</sub> = c<sub>1</sub><sup>n</sup></span></div>
+        <p><span class="step">Step 5. Cell 4 (surface).</span> The east face is the surface at c<sub>s</sub>, half a cell from the centre, so the flux in through it is D(c<sub>s</sub> − c<sub>4</sub>)/(Δx/2):</p>
+        <div class="eq stack"><span>c<sub>4</sub><sup>n+1</sup> − c<sub>4</sub><sup>n</sup> = r [2(c<sub>s</sub> − c<sub>4</sub>) − (c<sub>4</sub> − c<sub>3</sub>)]<sup>n+1</sup>&nbsp;&nbsp;⇒&nbsp;&nbsp;−r c<sub>3</sub><sup>n+1</sup> + (1 + 3r) c<sub>4</sub><sup>n+1</sup> = c<sub>4</sub><sup>n</sup> + 2r c<sub>s</sub></span><span>⇒&nbsp;&nbsp;−0.4 c<sub>3</sub> + 2.2 c<sub>4</sub> = c<sub>4</sub><sup>n</sup> + 8</span></div>
+        <p><span class="step">Step 6. Matrix form:</span></p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>1.4</td><td>−0.4</td><td>0</td><td>0</td></tr><tr><td>−0.4</td><td>1.8</td><td>−0.4</td><td>0</td></tr><tr><td>0</td><td>−0.4</td><td>1.8</td><td>−0.4</td></tr><tr><td>0</td><td>0</td><td>−0.4</td><td>2.2</td></tr></table><table class="mx"><tr><td>c<sub>1</sub></td></tr><tr><td>c<sub>2</sub></td></tr><tr><td>c<sub>3</sub></td></tr><tr><td>c<sub>4</sub></td></tr></table><sup>n+1</sup> = <table class="mx"><tr><td>c<sub>1</sub></td></tr><tr><td>c<sub>2</sub></td></tr><tr><td>c<sub>3</sub></td></tr><tr><td>c<sub>4</sub></td></tr></table><sup>n</sup> + <table class="mx"><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>8</td></tr></table></span><span class="no">(21)</span></div>
+        <p><span class="step">Step 7. First time step.</span> With c<sup>0</sup> = 0 and b = [0, 0, 0, 8]<sup>T</sup>, the same elimination gives</p>
+        <p class="answer"><strong>c<sup>1</sup> = [0.0604, 0.2114, 0.8911, 3.7984] mol m⁻³.</strong></p>
+        <p><span class="step">Step 8. Mass-balance check.</span> Amount that entered through the surface during the step: ΔtD(c<sub>s</sub> − c<sub>4</sub>)/(Δx/2) = 25 × 10⁻⁹ × (10 − 3.7984)/1.25 × 10⁻⁴ = 1.2403 × 10⁻³ mol m⁻². Amount now stored: Δx Σc<sub>P</sub> = 2.5 × 10⁻⁴ × 4.9613 = 1.2403 × 10⁻³ mol m⁻². They agree exactly: the FVM conservation property again. The FVM uptake curve is therefore always consistent with the surface flux, which matters when the model is used to predict how much gas a bed adsorbs.</p>
+
+        <h3 id="ex2-fem">Solution by the finite element method</h3>
+        <p><span class="step">Step 1. Weak form.</span> Multiply the equation by a test function w(x), integrate over 0 ≤ x ≤ L and integrate the diffusion term by parts:</p>
+        <div class="eq"><span>∫<sub>0</sub><sup>L</sup> w (∂c/∂t) dx + ∫<sub>0</sub><sup>L</sup> D (∂w/∂x)(∂c/∂x) dx = [w D ∂c/∂x]<sub>0</sub><sup>L</sup></span></div>
+        <p>At x = 0 the boundary term contains ∂c/∂x = 0, so it vanishes by itself: the symmetry condition is satisfied naturally, with no ghost node and no extra equation. At x = L the concentration is prescribed, so that node’s row will be removed.</p>
+        <p><span class="step">Step 2. Approximate the solution.</span> c(x, t) ≈ Σ<sub>j=0</sub><sup>4</sup> c<sub>j</sub>(t) N<sub>j</sub>(x): the nodal values now depend on time, the shape functions do not. Setting w = N<sub>i</sub> gives one equation per node:</p>
+        <div class="eq"><span>Σ<sub>j</sub> (∫N<sub>i</sub>N<sub>j</sub> dx) dc<sub>j</sub>/dt + Σ<sub>j</sub> (∫D N<sub>i</sub>′N<sub>j</sub>′ dx) c<sub>j</sub> = 0&nbsp;&nbsp;⇔&nbsp;&nbsp;M dc/dt + K c = 0</span><span class="no">(22)</span></div>
+        <p><span class="step">Step 3. Element mass matrix.</span> Using x = x<sub>1</sub> + hξ and dx = h dξ:</p>
+        <div class="eq stack"><span>M<sup>e</sup><sub>11</sub> = ∫<sub>0</sub><sup>1</sup> (1 − ξ)² h dξ = h/3,&nbsp;&nbsp;M<sup>e</sup><sub>12</sub> = ∫<sub>0</sub><sup>1</sup> (1 − ξ)ξ h dξ = h/6,&nbsp;&nbsp;M<sup>e</sup><sub>22</sub> = ∫<sub>0</sub><sup>1</sup> ξ² h dξ = h/3</span><span class="mrow">M<sup>e</sup> = (h/6)<table class="mx"><tr><td>2</td><td>1</td></tr><tr><td>1</td><td>2</td></tr></table>,&nbsp;&nbsp;K<sup>e</sup> = (D/h)<table class="mx"><tr><td>1</td><td>−1</td></tr><tr><td>−1</td><td>1</td></tr></table>&nbsp;&nbsp;(as in Example 1, with k → D)</span></div>
+        <p>The off-diagonal h/6 terms mean that, unlike FDM, the rate of change at one node is coupled to its neighbours. This is the “consistent” mass matrix. It is not automatically more accurate than the lumped (diagonal) form described below: on its own it makes diffusion slightly too fast, which in this example happens to offset the backward-Euler time error (see the results). When r &lt; 1/6 it can also give small negative concentrations in the first steps after a sudden change at the surface.</p>
+        <p><span class="step">Step 4. Assembly</span> (the same scatter-and-add as Example 1, five nodes):</p>
+        <div class="eq"><span class="mrow">M = (h/6)<table class="mx"><tr><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>4</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>4</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>4</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>2</td></tr></table>,&nbsp;&nbsp;K = (D/h)<table class="mx"><tr><td>1</td><td>−1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>−1</td><td>2</td><td>−1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>−1</td><td>2</td><td>−1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>−1</td><td>2</td><td>−1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>−1</td><td>1</td></tr></table></span></div>
+        <p><span class="step">Step 5. Time stepping (backward Euler).</span> Replace dc/dt by (c<sup>n+1</sup> − c<sup>n</sup>)/Δt and evaluate Kc at n + 1: (M + ΔtK) c<sup>n+1</sup> = M c<sup>n</sup>. Divide both sides by h/6. The stiffness part becomes Δt(D/h)(6/h) = 6r = 2.4, so the matrix entries are 2 + 2.4 = 4.4 (node 0 diagonal), 4 + 4.8 = 8.8 (interior diagonals) and 1 − 2.4 = −1.4 (off-diagonals):</p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>4.4</td><td>−1.4</td><td>0</td><td>0</td><td>0</td></tr><tr><td>−1.4</td><td>8.8</td><td>−1.4</td><td>0</td><td>0</td></tr><tr><td>0</td><td>−1.4</td><td>8.8</td><td>−1.4</td><td>0</td></tr><tr><td>0</td><td>0</td><td>−1.4</td><td>8.8</td><td>−1.4</td></tr><tr><td>0</td><td>0</td><td>0</td><td>−1.4</td><td>4.4</td></tr></table>c<sup>n+1</sup> = <table class="mx"><tr><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>4</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>4</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>4</td><td>1</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td><td>2</td></tr></table>c<sup>n</sup></span></div>
+        <p><span class="step">Step 6. Apply the surface condition.</span> Delete row 4 (node 4 is known) and move its known column to the right. In row 3 the term −1.4 c<sub>4</sub><sup>n+1</sup> = −14 moves across as +14; the right-hand side of row 3 also contains 1 × c<sub>4</sub><sup>n</sup> = 10 (we take c<sub>4</sub> = c<sub>s</sub> from t = 0 onward):</p>
+        <div class="eq"><span class="mrow"><table class="mx"><tr><td>4.4</td><td>−1.4</td><td>0</td><td>0</td></tr><tr><td>−1.4</td><td>8.8</td><td>−1.4</td><td>0</td></tr><tr><td>0</td><td>−1.4</td><td>8.8</td><td>−1.4</td></tr><tr><td>0</td><td>0</td><td>−1.4</td><td>8.8</td></tr></table><table class="mx"><tr><td>c<sub>0</sub></td></tr><tr><td>c<sub>1</sub></td></tr><tr><td>c<sub>2</sub></td></tr><tr><td>c<sub>3</sub></td></tr></table><sup>n+1</sup> = <table class="mx"><tr><td>2c<sub>0</sub> + c<sub>1</sub></td></tr><tr><td>c<sub>0</sub> + 4c<sub>1</sub> + c<sub>2</sub></td></tr><tr><td>c<sub>1</sub> + 4c<sub>2</sub> + c<sub>3</sub></td></tr><tr><td>c<sub>2</sub> + 4c<sub>3</sub></td></tr></table><sup>n</sup> + <table class="mx"><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>0</td></tr><tr><td>10 + 14</td></tr></table></span><span class="no">(23)</span></div>
+        <p><span class="step">Step 7. First time step.</span> With c<sup>0</sup> = 0 the right-hand side is [0, 0, 0, 24]<sup>T</sup>, and the solution is</p>
+        <p class="answer"><strong>c<sup>1</sup> = [0.0244, 0.0767, 0.4577, 2.8001] mol m⁻³.</strong> Check row 3: −1.4(0.4577) + 8.8(2.8001) = 24.00.</p>
+        <p><strong>Mass lumping.</strong> If the mass matrix is replaced by a diagonal one, in which each node gets the whole length it “owns” (h/2 for node 0, h for interior nodes), the FEM equations become exactly the FDM equations above, ghost node included. Lumped-mass FEM is common in explicit codes because a diagonal M needs no matrix solve, and it restores the explicit limit r ≤ 1/2.</p>
+
+        <h3>Results and comparison</h3>
+        <p>Marching all three methods for 40 steps (t = 1000 s) gives the profiles in Figure 6.</p>
+      </div>
+      <aside class="side">
+        <div class="sn"><strong>Mesh Fourier number.</strong> r = DΔt/h² is the time step measured in units of the time diffusion needs to cross one grid spacing. It sets the explicit stability limit and the size of the off-diagonal terms in every matrix of this example.</div>
+        <div class="sn"><strong>Try it.</strong> In the <a href="/analysis/numerical-methods-explorer/#ex2">explorer</a>, choose Explicit with Δt = 30 s: FDM and FVM survive, consistent-mass FEM blows up. Switch the FEM mass matrix to Lumped and it is stable again, with the FDM numbers.</div>
+      </aside>
+    </div>
+    <div class="grid">
+      <div class="main-col" style="grid-column:1 / -1;max-width:var(--wide,1224px)">
+        <figure>
+          <figcaption class="title">Figure 6. With four pieces, FEM tracks the exact profiles most closely; FDM and FVM lag slightly</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 340" role="img" aria-label="Example 2 concentration profiles at 100, 250, 500 and 1000 s for each method" font-family="Open Sans, system-ui, sans-serif"><desc>Three panels, one per method. Each shows the exact profile at four times as black lines rising from the centre to 10 mol per cubic metre at the surface, with the method's four-piece values as markers. FEM markers sit closest to the lines; FDM and FVM lag slightly below them.</desc><text x="62" y="18" font-size="14" fill="#12647e" text-anchor="start" font-weight="600">FDM, nodes</text><line x1="62" x2="298" y1="284" y2="284" stroke="#e6e9eb"/><text x="54" y="288" font-size="12" fill="#5f646a" text-anchor="end">0</text><line x1="62" x2="298" y1="234" y2="234" stroke="#e6e9eb"/><text x="54" y="238" font-size="12" fill="#5f646a" text-anchor="end">2</text><line x1="62" x2="298" y1="184" y2="184" stroke="#e6e9eb"/><text x="54" y="188" font-size="12" fill="#5f646a" text-anchor="end">4</text><line x1="62" x2="298" y1="134" y2="134" stroke="#e6e9eb"/><text x="54" y="138" font-size="12" fill="#5f646a" text-anchor="end">6</text><line x1="62" x2="298" y1="84" y2="84" stroke="#e6e9eb"/><text x="54" y="88" font-size="12" fill="#5f646a" text-anchor="end">8</text><line x1="62" x2="298" y1="34" y2="34" stroke="#e6e9eb"/><text x="54" y="38" font-size="12" fill="#5f646a" text-anchor="end">10</text><line x1="62" x2="62" y1="34" y2="284" stroke="#e6e9eb"/><text x="62" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0</text><line x1="121" x2="121" y1="34" y2="284" stroke="#e6e9eb"/><text x="121" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.25</text><line x1="180" x2="180" y1="34" y2="284" stroke="#e6e9eb"/><text x="180" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.5</text><line x1="239" x2="239" y1="34" y2="284" stroke="#e6e9eb"/><text x="239" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.75</text><line x1="298" x2="298" y1="34" y2="284" stroke="#e6e9eb"/><text x="298" y="302" font-size="12" fill="#5f646a" text-anchor="middle">1</text><line x1="62" x2="298" y1="284" y2="284" stroke="#000"/><text x="180" y="324" font-size="13" fill="#000" text-anchor="middle">x (mm), 0 = centre</text><text x="26" y="159" font-size="13" fill="#000" text-anchor="middle" transform="rotate(-90 26 159)">c (mol/m³)</text><path d="M62 271.33L63.48 271.32L64.97 271.3L66.45 271.26L67.94 271.21L69.42 271.15L70.91 271.07L72.39 270.97L73.87 270.86L75.36 270.74L76.84 270.6L78.33 270.45L79.81 270.28L81.3 270.1L82.78 269.9L84.26 269.69L85.75 269.46L87.23 269.21L88.72 268.96L90.2 268.68L91.69 268.39L93.17 268.09L94.65 267.77L96.14 267.43L97.62 267.08L99.11 266.71L100.59 266.32L102.08 265.92L103.56 265.51L105.04 265.07L106.53 264.62L108.01 264.15L109.5 263.67L110.98 263.17L112.47 262.65L113.95 262.11L115.43 261.56L116.92 260.99L118.4 260.4L119.89 259.79L121.37 259.16L122.86 258.52L124.34 257.85L125.82 257.17L127.31 256.47L128.79 255.75L130.28 255.01L131.76 254.25L133.25 253.47L134.73 252.67L136.21 251.85L137.7 251.01L139.18 250.15L140.67 249.27L142.15 248.37L143.64 247.45L145.12 246.51L146.6 245.54L148.09 244.56L149.57 243.55L151.06 242.52L152.54 241.47L154.03 240.4L155.51 239.3L156.99 238.19L158.48 237.05L159.96 235.88L161.45 234.7L162.93 233.49L164.42 232.26L165.9 231L167.38 229.73L168.87 228.43L170.35 227.1L171.84 225.75L173.32 224.38L174.81 222.99L176.29 221.57L177.77 220.12L179.26 218.66L180.74 217.16L182.23 215.65L183.71 214.11L185.19 212.55L186.68 210.96L188.16 209.34L189.65 207.71L191.13 206.05L192.62 204.36L194.1 202.65L195.58 200.92L197.07 199.16L198.55 197.38L200.04 195.57L201.52 193.74L203.01 191.89L204.49 190.01L205.97 188.11L207.46 186.18L208.94 184.23L210.43 182.26L211.91 180.26L213.4 178.24L214.88 176.2L216.36 174.14L217.85 172.05L219.33 169.94L220.82 167.8L222.3 165.65L223.79 163.47L225.27 161.27L226.75 159.05L228.24 156.81L229.72 154.55L231.21 152.26L232.69 149.96L234.18 147.63L235.66 145.29L237.14 142.92L238.63 140.54L240.11 138.14L241.6 135.71L243.08 133.27L244.57 130.82L246.05 128.34L247.53 125.85L249.02 123.34L250.5 120.81L251.99 118.27L253.47 115.71L254.96 113.14L256.44 110.55L257.92 107.95L259.41 105.33L260.89 102.7L262.38 100.06L263.86 97.4L265.35 94.74L266.83 92.06L268.31 89.37L269.8 86.67L271.28 83.95L272.77 81.23L274.25 78.5L275.74 75.76L277.22 73.02L278.7 70.26L280.19 67.5L281.67 64.73L283.16 61.96L284.64 59.18L286.13 56.39L287.61 53.6L289.09 50.81L290.58 48.01L292.06 45.21L293.55 42.41L295.03 39.61L296.52 36.8L298 34" fill="none" stroke="#000" stroke-width="1.2"/><circle cx="62" cy="265.08" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="121" cy="255.44" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="180" cy="220.96" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="239" cy="148.35" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="298" cy="34" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><text x="70.72" y="264.33" font-size="11" fill="#000" text-anchor="start">100 s</text><path d="M62 205.36L63.48 205.35L64.97 205.33L66.45 205.29L67.94 205.23L69.42 205.16L70.91 205.07L72.39 204.96L73.87 204.84L75.36 204.7L76.84 204.54L78.33 204.37L79.81 204.18L81.3 203.98L82.78 203.76L84.26 203.52L85.75 203.27L87.23 203L88.72 202.71L90.2 202.41L91.69 202.09L93.17 201.76L94.65 201.4L96.14 201.04L97.62 200.66L99.11 200.26L100.59 199.84L102.08 199.41L103.56 198.97L105.04 198.5L106.53 198.02L108.01 197.53L109.5 197.02L110.98 196.5L112.47 195.95L113.95 195.4L115.43 194.82L116.92 194.24L118.4 193.63L119.89 193.01L121.37 192.38L122.86 191.73L124.34 191.07L125.82 190.39L127.31 189.69L128.79 188.98L130.28 188.25L131.76 187.51L133.25 186.76L134.73 185.99L136.21 185.2L137.7 184.4L139.18 183.59L140.67 182.76L142.15 181.92L143.64 181.06L145.12 180.19L146.6 179.3L148.09 178.4L149.57 177.48L151.06 176.55L152.54 175.61L154.03 174.65L155.51 173.68L156.99 172.7L158.48 171.7L159.96 170.69L161.45 169.66L162.93 168.63L164.42 167.57L165.9 166.51L167.38 165.43L168.87 164.34L170.35 163.24L171.84 162.12L173.32 160.99L174.81 159.85L176.29 158.69L177.77 157.53L179.26 156.35L180.74 155.16L182.23 153.95L183.71 152.74L185.19 151.51L186.68 150.27L188.16 149.02L189.65 147.76L191.13 146.49L192.62 145.2L194.1 143.91L195.58 142.6L197.07 141.28L198.55 139.95L200.04 138.61L201.52 137.26L203.01 135.9L204.49 134.53L205.97 133.15L207.46 131.76L208.94 130.36L210.43 128.95L211.91 127.53L213.4 126.11L214.88 124.67L216.36 123.22L217.85 121.76L219.33 120.3L220.82 118.82L222.3 117.34L223.79 115.85L225.27 114.35L226.75 112.84L228.24 111.33L229.72 109.81L231.21 108.27L232.69 106.74L234.18 105.19L235.66 103.64L237.14 102.08L238.63 100.51L240.11 98.93L241.6 97.35L243.08 95.77L244.57 94.17L246.05 92.57L247.53 90.97L249.02 89.36L250.5 87.74L251.99 86.12L253.47 84.49L254.96 82.85L256.44 81.22L257.92 79.57L259.41 77.92L260.89 76.27L262.38 74.62L263.86 72.96L265.35 71.29L266.83 69.62L268.31 67.95L269.8 66.27L271.28 64.59L272.77 62.91L274.25 61.23L275.74 59.54L277.22 57.85L278.7 56.15L280.19 54.46L281.67 52.76L283.16 51.06L284.64 49.36L286.13 47.66L287.61 45.95L289.09 44.25L290.58 42.54L292.06 40.83L293.55 39.13L295.03 37.42L296.52 35.71L298 34" fill="none" stroke="#000" stroke-width="1.2"/><circle cx="62" cy="206.31" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="121" cy="194.08" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="180" cy="158.2" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="239" cy="102.16" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="298" cy="34" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><text x="70.72" y="198.36" font-size="11" fill="#000" text-anchor="start">250 s</text><path d="M62 126.69L63.48 126.69L64.97 126.68L66.45 126.65L67.94 126.62L69.42 126.58L70.91 126.53L72.39 126.47L73.87 126.41L75.36 126.33L76.84 126.24L78.33 126.15L79.81 126.04L81.3 125.93L82.78 125.81L84.26 125.68L85.75 125.54L87.23 125.39L88.72 125.23L90.2 125.07L91.69 124.89L93.17 124.71L94.65 124.51L96.14 124.31L97.62 124.1L99.11 123.88L100.59 123.65L102.08 123.42L103.56 123.17L105.04 122.92L106.53 122.65L108.01 122.38L109.5 122.1L110.98 121.81L112.47 121.51L113.95 121.21L115.43 120.89L116.92 120.57L118.4 120.24L119.89 119.9L121.37 119.55L122.86 119.19L124.34 118.83L125.82 118.46L127.31 118.08L128.79 117.69L130.28 117.29L131.76 116.88L133.25 116.47L134.73 116.05L136.21 115.62L137.7 115.18L139.18 114.73L140.67 114.28L142.15 113.82L143.64 113.35L145.12 112.87L146.6 112.38L148.09 111.89L149.57 111.39L151.06 110.88L152.54 110.37L154.03 109.84L155.51 109.31L156.99 108.78L158.48 108.23L159.96 107.68L161.45 107.12L162.93 106.55L164.42 105.98L165.9 105.4L167.38 104.81L168.87 104.22L170.35 103.62L171.84 103.01L173.32 102.4L174.81 101.77L176.29 101.15L177.77 100.51L179.26 99.87L180.74 99.22L182.23 98.57L183.71 97.91L185.19 97.24L186.68 96.57L188.16 95.89L189.65 95.21L191.13 94.52L192.62 93.82L194.1 93.12L195.58 92.41L197.07 91.69L198.55 90.97L200.04 90.25L201.52 89.52L203.01 88.78L204.49 88.04L205.97 87.29L207.46 86.54L208.94 85.79L210.43 85.02L211.91 84.26L213.4 83.48L214.88 82.71L216.36 81.93L217.85 81.14L219.33 80.35L220.82 79.55L222.3 78.75L223.79 77.95L225.27 77.14L226.75 76.33L228.24 75.51L229.72 74.69L231.21 73.87L232.69 73.04L234.18 72.21L235.66 71.37L237.14 70.53L238.63 69.69L240.11 68.84L241.6 67.99L243.08 67.14L244.57 66.28L246.05 65.42L247.53 64.56L249.02 63.69L250.5 62.82L251.99 61.95L253.47 61.07L254.96 60.2L256.44 59.32L257.92 58.43L259.41 57.55L260.89 56.66L262.38 55.77L263.86 54.88L265.35 53.99L266.83 53.09L268.31 52.2L269.8 51.3L271.28 50.4L272.77 49.5L274.25 48.59L275.74 47.69L277.22 46.78L278.7 45.87L280.19 44.96L281.67 44.05L283.16 43.14L284.64 42.23L286.13 41.32L287.61 40.41L289.09 39.49L290.58 38.58L292.06 37.66L293.55 36.75L295.03 35.83L296.52 34.92L298 34" fill="none" stroke="#000" stroke-width="1.2"/><circle cx="62" cy="130.3" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="121" cy="122.99" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="180" cy="102.14" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="239" cy="70.89" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="298" cy="34" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><text x="70.72" y="119.69" font-size="11" fill="#000" text-anchor="start">500 s</text><path d="M62 60.99L63.48 60.99L64.97 60.99L66.45 60.98L67.94 60.97L69.42 60.96L70.91 60.95L72.39 60.93L73.87 60.91L75.36 60.89L76.84 60.86L78.33 60.84L79.81 60.8L81.3 60.77L82.78 60.74L84.26 60.7L85.75 60.66L87.23 60.61L88.72 60.57L90.2 60.52L91.69 60.47L93.17 60.42L94.65 60.36L96.14 60.3L97.62 60.24L99.11 60.18L100.59 60.11L102.08 60.04L103.56 59.97L105.04 59.89L106.53 59.82L108.01 59.74L109.5 59.66L110.98 59.57L112.47 59.49L113.95 59.4L115.43 59.3L116.92 59.21L118.4 59.11L119.89 59.02L121.37 58.91L122.86 58.81L124.34 58.7L125.82 58.59L127.31 58.48L128.79 58.37L130.28 58.25L131.76 58.14L133.25 58.02L134.73 57.89L136.21 57.77L137.7 57.64L139.18 57.51L140.67 57.38L142.15 57.24L143.64 57.11L145.12 56.97L146.6 56.83L148.09 56.68L149.57 56.54L151.06 56.39L152.54 56.24L154.03 56.09L155.51 55.93L156.99 55.78L158.48 55.62L159.96 55.46L161.45 55.29L162.93 55.13L164.42 54.96L165.9 54.79L167.38 54.62L168.87 54.45L170.35 54.27L171.84 54.1L173.32 53.92L174.81 53.74L176.29 53.55L177.77 53.37L179.26 53.18L180.74 52.99L182.23 52.8L183.71 52.61L185.19 52.42L186.68 52.22L188.16 52.02L189.65 51.82L191.13 51.62L192.62 51.42L194.1 51.22L195.58 51.01L197.07 50.8L198.55 50.59L200.04 50.38L201.52 50.17L203.01 49.95L204.49 49.74L205.97 49.52L207.46 49.3L208.94 49.08L210.43 48.86L211.91 48.63L213.4 48.41L214.88 48.18L216.36 47.96L217.85 47.73L219.33 47.5L220.82 47.27L222.3 47.03L223.79 46.8L225.27 46.56L226.75 46.33L228.24 46.09L229.72 45.85L231.21 45.61L232.69 45.37L234.18 45.13L235.66 44.88L237.14 44.64L238.63 44.39L240.11 44.15L241.6 43.9L243.08 43.65L244.57 43.4L246.05 43.15L247.53 42.9L249.02 42.65L250.5 42.39L251.99 42.14L253.47 41.88L254.96 41.63L256.44 41.37L257.92 41.12L259.41 40.86L260.89 40.6L262.38 40.34L263.86 40.08L265.35 39.82L266.83 39.56L268.31 39.3L269.8 39.04L271.28 38.78L272.77 38.51L274.25 38.25L275.74 37.99L277.22 37.72L278.7 37.46L280.19 37.19L281.67 36.93L283.16 36.66L284.64 36.4L286.13 36.13L287.61 35.87L289.09 35.6L290.58 35.33L292.06 35.07L293.55 34.8L295.03 34.53L296.52 34.27L298 34" fill="none" stroke="#000" stroke-width="1.2"/><circle cx="62" cy="63.53" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="121" cy="61.28" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="180" cy="54.88" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="239" cy="45.3" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="298" cy="34" r="4.2" fill="#fff" stroke="#12647e" stroke-width="1.8"/><text x="70.72" y="53.99" font-size="11" fill="#000" text-anchor="start">1000 s</text><text x="350" y="18" font-size="14" fill="#ab6528" text-anchor="start" font-weight="600">FVM, cell centres</text><line x1="350" x2="586" y1="284" y2="284" stroke="#e6e9eb"/><text x="342" y="288" font-size="12" fill="#5f646a" text-anchor="end">0</text><line x1="350" x2="586" y1="234" y2="234" stroke="#e6e9eb"/><text x="342" y="238" font-size="12" fill="#5f646a" text-anchor="end">2</text><line x1="350" x2="586" y1="184" y2="184" stroke="#e6e9eb"/><text x="342" y="188" font-size="12" fill="#5f646a" text-anchor="end">4</text><line x1="350" x2="586" y1="134" y2="134" stroke="#e6e9eb"/><text x="342" y="138" font-size="12" fill="#5f646a" text-anchor="end">6</text><line x1="350" x2="586" y1="84" y2="84" stroke="#e6e9eb"/><text x="342" y="88" font-size="12" fill="#5f646a" text-anchor="end">8</text><line x1="350" x2="586" y1="34" y2="34" stroke="#e6e9eb"/><text x="342" y="38" font-size="12" fill="#5f646a" text-anchor="end">10</text><line x1="350" x2="350" y1="34" y2="284" stroke="#e6e9eb"/><text x="350" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0</text><line x1="409" x2="409" y1="34" y2="284" stroke="#e6e9eb"/><text x="409" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.25</text><line x1="468" x2="468" y1="34" y2="284" stroke="#e6e9eb"/><text x="468" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.5</text><line x1="527" x2="527" y1="34" y2="284" stroke="#e6e9eb"/><text x="527" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.75</text><line x1="586" x2="586" y1="34" y2="284" stroke="#e6e9eb"/><text x="586" y="302" font-size="12" fill="#5f646a" text-anchor="middle">1</text><line x1="350" x2="586" y1="284" y2="284" stroke="#000"/><text x="468" y="324" font-size="13" fill="#000" text-anchor="middle">x (mm), 0 = centre</text><path d="M350 271.33L351.48 271.32L352.97 271.3L354.45 271.26L355.94 271.21L357.42 271.15L358.91 271.07L360.39 270.97L361.87 270.86L363.36 270.74L364.84 270.6L366.33 270.45L367.81 270.28L369.3 270.1L370.78 269.9L372.26 269.69L373.75 269.46L375.23 269.21L376.72 268.96L378.2 268.68L379.69 268.39L381.17 268.09L382.65 267.77L384.14 267.43L385.62 267.08L387.11 266.71L388.59 266.32L390.08 265.92L391.56 265.51L393.04 265.07L394.53 264.62L396.01 264.15L397.5 263.67L398.98 263.17L400.47 262.65L401.95 262.11L403.43 261.56L404.92 260.99L406.4 260.4L407.89 259.79L409.37 259.16L410.86 258.52L412.34 257.85L413.82 257.17L415.31 256.47L416.79 255.75L418.28 255.01L419.76 254.25L421.25 253.47L422.73 252.67L424.21 251.85L425.7 251.01L427.18 250.15L428.67 249.27L430.15 248.37L431.64 247.45L433.12 246.51L434.6 245.54L436.09 244.56L437.57 243.55L439.06 242.52L440.54 241.47L442.03 240.4L443.51 239.3L444.99 238.19L446.48 237.05L447.96 235.88L449.45 234.7L450.93 233.49L452.42 232.26L453.9 231L455.38 229.73L456.87 228.43L458.35 227.1L459.84 225.75L461.32 224.38L462.81 222.99L464.29 221.57L465.77 220.12L467.26 218.66L468.74 217.16L470.23 215.65L471.71 214.11L473.19 212.55L474.68 210.96L476.16 209.34L477.65 207.71L479.13 206.05L480.62 204.36L482.1 202.65L483.58 200.92L485.07 199.16L486.55 197.38L488.04 195.57L489.52 193.74L491.01 191.89L492.49 190.01L493.97 188.11L495.46 186.18L496.94 184.23L498.43 182.26L499.91 180.26L501.4 178.24L502.88 176.2L504.36 174.14L505.85 172.05L507.33 169.94L508.82 167.8L510.3 165.65L511.79 163.47L513.27 161.27L514.75 159.05L516.24 156.81L517.72 154.55L519.21 152.26L520.69 149.96L522.18 147.63L523.66 145.29L525.14 142.92L526.63 140.54L528.11 138.14L529.6 135.71L531.08 133.27L532.57 130.82L534.05 128.34L535.53 125.85L537.02 123.34L538.5 120.81L539.99 118.27L541.47 115.71L542.96 113.14L544.44 110.55L545.92 107.95L547.41 105.33L548.89 102.7L550.38 100.06L551.86 97.4L553.35 94.74L554.83 92.06L556.31 89.37L557.8 86.67L559.28 83.95L560.77 81.23L562.25 78.5L563.74 75.76L565.22 73.02L566.7 70.26L568.19 67.5L569.67 64.73L571.16 61.96L572.64 59.18L574.13 56.39L575.61 53.6L577.09 50.81L578.58 48.01L580.06 45.21L581.55 42.41L583.03 39.61L584.52 36.8L586 34" fill="none" stroke="#000" stroke-width="1.2"/><rect x="375.93" y="261.51" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="434.93" y="242.22" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="493.93" y="192.56" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="552.93" y="97" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><path d="M350 205.36L351.48 205.35L352.97 205.33L354.45 205.29L355.94 205.23L357.42 205.16L358.91 205.07L360.39 204.96L361.87 204.84L363.36 204.7L364.84 204.54L366.33 204.37L367.81 204.18L369.3 203.98L370.78 203.76L372.26 203.52L373.75 203.27L375.23 203L376.72 202.71L378.2 202.41L379.69 202.09L381.17 201.76L382.65 201.4L384.14 201.04L385.62 200.66L387.11 200.26L388.59 199.84L390.08 199.41L391.56 198.97L393.04 198.5L394.53 198.02L396.01 197.53L397.5 197.02L398.98 196.5L400.47 195.95L401.95 195.4L403.43 194.82L404.92 194.24L406.4 193.63L407.89 193.01L409.37 192.38L410.86 191.73L412.34 191.07L413.82 190.39L415.31 189.69L416.79 188.98L418.28 188.25L419.76 187.51L421.25 186.76L422.73 185.99L424.21 185.2L425.7 184.4L427.18 183.59L428.67 182.76L430.15 181.92L431.64 181.06L433.12 180.19L434.6 179.3L436.09 178.4L437.57 177.48L439.06 176.55L440.54 175.61L442.03 174.65L443.51 173.68L444.99 172.7L446.48 171.7L447.96 170.69L449.45 169.66L450.93 168.63L452.42 167.57L453.9 166.51L455.38 165.43L456.87 164.34L458.35 163.24L459.84 162.12L461.32 160.99L462.81 159.85L464.29 158.69L465.77 157.53L467.26 156.35L468.74 155.16L470.23 153.95L471.71 152.74L473.19 151.51L474.68 150.27L476.16 149.02L477.65 147.76L479.13 146.49L480.62 145.2L482.1 143.91L483.58 142.6L485.07 141.28L486.55 139.95L488.04 138.61L489.52 137.26L491.01 135.9L492.49 134.53L493.97 133.15L495.46 131.76L496.94 130.36L498.43 128.95L499.91 127.53L501.4 126.11L502.88 124.67L504.36 123.22L505.85 121.76L507.33 120.3L508.82 118.82L510.3 117.34L511.79 115.85L513.27 114.35L514.75 112.84L516.24 111.33L517.72 109.81L519.21 108.27L520.69 106.74L522.18 105.19L523.66 103.64L525.14 102.08L526.63 100.51L528.11 98.93L529.6 97.35L531.08 95.77L532.57 94.17L534.05 92.57L535.53 90.97L537.02 89.36L538.5 87.74L539.99 86.12L541.47 84.49L542.96 82.85L544.44 81.22L545.92 79.57L547.41 77.92L548.89 76.27L550.38 74.62L551.86 72.96L553.35 71.29L554.83 69.62L556.31 67.95L557.8 66.27L559.28 64.59L560.77 62.91L562.25 61.23L563.74 59.54L565.22 57.85L566.7 56.15L568.19 54.46L569.67 52.76L571.16 51.06L572.64 49.36L574.13 47.66L575.61 45.95L577.09 44.25L578.58 42.54L580.06 40.83L581.55 39.13L583.03 37.42L584.52 35.71L586 34" fill="none" stroke="#000" stroke-width="1.2"/><rect x="375.93" y="202.74" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="434.93" y="178.28" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="493.93" y="130.98" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="552.93" y="66.21" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><path d="M350 126.69L351.48 126.69L352.97 126.68L354.45 126.65L355.94 126.62L357.42 126.58L358.91 126.53L360.39 126.47L361.87 126.41L363.36 126.33L364.84 126.24L366.33 126.15L367.81 126.04L369.3 125.93L370.78 125.81L372.26 125.68L373.75 125.54L375.23 125.39L376.72 125.23L378.2 125.07L379.69 124.89L381.17 124.71L382.65 124.51L384.14 124.31L385.62 124.1L387.11 123.88L388.59 123.65L390.08 123.42L391.56 123.17L393.04 122.92L394.53 122.65L396.01 122.38L397.5 122.1L398.98 121.81L400.47 121.51L401.95 121.21L403.43 120.89L404.92 120.57L406.4 120.24L407.89 119.9L409.37 119.55L410.86 119.19L412.34 118.83L413.82 118.46L415.31 118.08L416.79 117.69L418.28 117.29L419.76 116.88L421.25 116.47L422.73 116.05L424.21 115.62L425.7 115.18L427.18 114.73L428.67 114.28L430.15 113.82L431.64 113.35L433.12 112.87L434.6 112.38L436.09 111.89L437.57 111.39L439.06 110.88L440.54 110.37L442.03 109.84L443.51 109.31L444.99 108.78L446.48 108.23L447.96 107.68L449.45 107.12L450.93 106.55L452.42 105.98L453.9 105.4L455.38 104.81L456.87 104.22L458.35 103.62L459.84 103.01L461.32 102.4L462.81 101.77L464.29 101.15L465.77 100.51L467.26 99.87L468.74 99.22L470.23 98.57L471.71 97.91L473.19 97.24L474.68 96.57L476.16 95.89L477.65 95.21L479.13 94.52L480.62 93.82L482.1 93.12L483.58 92.41L485.07 91.69L486.55 90.97L488.04 90.25L489.52 89.52L491.01 88.78L492.49 88.04L493.97 87.29L495.46 86.54L496.94 85.79L498.43 85.02L499.91 84.26L501.4 83.48L502.88 82.71L504.36 81.93L505.85 81.14L507.33 80.35L508.82 79.55L510.3 78.75L511.79 77.95L513.27 77.14L514.75 76.33L516.24 75.51L517.72 74.69L519.21 73.87L520.69 73.04L522.18 72.21L523.66 71.37L525.14 70.53L526.63 69.69L528.11 68.84L529.6 67.99L531.08 67.14L532.57 66.28L534.05 65.42L535.53 64.56L537.02 63.69L538.5 62.82L539.99 61.95L541.47 61.07L542.96 60.2L544.44 59.32L545.92 58.43L547.41 57.55L548.89 56.66L550.38 55.77L551.86 54.88L553.35 53.99L554.83 53.09L556.31 52.2L557.8 51.3L559.28 50.4L560.77 49.5L562.25 48.59L563.74 47.69L565.22 46.78L566.7 45.87L568.19 44.96L569.67 44.05L571.16 43.14L572.64 42.23L574.13 41.32L575.61 40.41L577.09 39.49L578.58 38.58L580.06 37.66L581.55 36.75L583.03 35.83L584.52 34.92L586 34" fill="none" stroke="#000" stroke-width="1.2"/><rect x="375.93" y="126.73" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="434.93" y="112.1" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="493.93" y="85.03" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="552.93" y="49.61" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><path d="M350 60.99L351.48 60.99L352.97 60.99L354.45 60.98L355.94 60.97L357.42 60.96L358.91 60.95L360.39 60.93L361.87 60.91L363.36 60.89L364.84 60.86L366.33 60.84L367.81 60.8L369.3 60.77L370.78 60.74L372.26 60.7L373.75 60.66L375.23 60.61L376.72 60.57L378.2 60.52L379.69 60.47L381.17 60.42L382.65 60.36L384.14 60.3L385.62 60.24L387.11 60.18L388.59 60.11L390.08 60.04L391.56 59.97L393.04 59.89L394.53 59.82L396.01 59.74L397.5 59.66L398.98 59.57L400.47 59.49L401.95 59.4L403.43 59.3L404.92 59.21L406.4 59.11L407.89 59.02L409.37 58.91L410.86 58.81L412.34 58.7L413.82 58.59L415.31 58.48L416.79 58.37L418.28 58.25L419.76 58.14L421.25 58.02L422.73 57.89L424.21 57.77L425.7 57.64L427.18 57.51L428.67 57.38L430.15 57.24L431.64 57.11L433.12 56.97L434.6 56.83L436.09 56.68L437.57 56.54L439.06 56.39L440.54 56.24L442.03 56.09L443.51 55.93L444.99 55.78L446.48 55.62L447.96 55.46L449.45 55.29L450.93 55.13L452.42 54.96L453.9 54.79L455.38 54.62L456.87 54.45L458.35 54.27L459.84 54.1L461.32 53.92L462.81 53.74L464.29 53.55L465.77 53.37L467.26 53.18L468.74 52.99L470.23 52.8L471.71 52.61L473.19 52.42L474.68 52.22L476.16 52.02L477.65 51.82L479.13 51.62L480.62 51.42L482.1 51.22L483.58 51.01L485.07 50.8L486.55 50.59L488.04 50.38L489.52 50.17L491.01 49.95L492.49 49.74L493.97 49.52L495.46 49.3L496.94 49.08L498.43 48.86L499.91 48.63L501.4 48.41L502.88 48.18L504.36 47.96L505.85 47.73L507.33 47.5L508.82 47.27L510.3 47.03L511.79 46.8L513.27 46.56L514.75 46.33L516.24 46.09L517.72 45.85L519.21 45.61L520.69 45.37L522.18 45.13L523.66 44.88L525.14 44.64L526.63 44.39L528.11 44.15L529.6 43.9L531.08 43.65L532.57 43.4L534.05 43.15L535.53 42.9L537.02 42.65L538.5 42.39L539.99 42.14L541.47 41.88L542.96 41.63L544.44 41.37L545.92 41.12L547.41 40.86L548.89 40.6L550.38 40.34L551.86 40.08L553.35 39.82L554.83 39.56L556.31 39.3L557.8 39.04L559.28 38.78L560.77 38.51L562.25 38.25L563.74 37.99L565.22 37.72L566.7 37.46L568.19 37.19L569.67 36.93L571.16 36.66L572.64 36.4L574.13 36.13L575.61 35.87L577.09 35.6L578.58 35.33L580.06 35.07L581.55 34.8L583.03 34.53L584.52 34.27L586 34" fill="none" stroke="#000" stroke-width="1.2"/><rect x="375.93" y="59.96" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="434.93" y="55.47" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="493.93" y="47.16" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="552.93" y="36.3" width="7.14" height="7.14" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><text x="638" y="18" font-size="14" fill="#4676bf" text-anchor="start" font-weight="600">FEM, consistent mass</text><line x1="638" x2="874" y1="284" y2="284" stroke="#e6e9eb"/><text x="630" y="288" font-size="12" fill="#5f646a" text-anchor="end">0</text><line x1="638" x2="874" y1="234" y2="234" stroke="#e6e9eb"/><text x="630" y="238" font-size="12" fill="#5f646a" text-anchor="end">2</text><line x1="638" x2="874" y1="184" y2="184" stroke="#e6e9eb"/><text x="630" y="188" font-size="12" fill="#5f646a" text-anchor="end">4</text><line x1="638" x2="874" y1="134" y2="134" stroke="#e6e9eb"/><text x="630" y="138" font-size="12" fill="#5f646a" text-anchor="end">6</text><line x1="638" x2="874" y1="84" y2="84" stroke="#e6e9eb"/><text x="630" y="88" font-size="12" fill="#5f646a" text-anchor="end">8</text><line x1="638" x2="874" y1="34" y2="34" stroke="#e6e9eb"/><text x="630" y="38" font-size="12" fill="#5f646a" text-anchor="end">10</text><line x1="638" x2="638" y1="34" y2="284" stroke="#e6e9eb"/><text x="638" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0</text><line x1="697" x2="697" y1="34" y2="284" stroke="#e6e9eb"/><text x="697" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.25</text><line x1="756" x2="756" y1="34" y2="284" stroke="#e6e9eb"/><text x="756" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.5</text><line x1="815" x2="815" y1="34" y2="284" stroke="#e6e9eb"/><text x="815" y="302" font-size="12" fill="#5f646a" text-anchor="middle">0.75</text><line x1="874" x2="874" y1="34" y2="284" stroke="#e6e9eb"/><text x="874" y="302" font-size="12" fill="#5f646a" text-anchor="middle">1</text><line x1="638" x2="874" y1="284" y2="284" stroke="#000"/><text x="756" y="324" font-size="13" fill="#000" text-anchor="middle">x (mm), 0 = centre</text><path d="M638 271.33L639.48 271.32L640.97 271.3L642.45 271.26L643.94 271.21L645.42 271.15L646.91 271.07L648.39 270.97L649.87 270.86L651.36 270.74L652.84 270.6L654.33 270.45L655.81 270.28L657.3 270.1L658.78 269.9L660.26 269.69L661.75 269.46L663.23 269.21L664.72 268.96L666.2 268.68L667.69 268.39L669.17 268.09L670.65 267.77L672.14 267.43L673.62 267.08L675.11 266.71L676.59 266.32L678.08 265.92L679.56 265.51L681.04 265.07L682.53 264.62L684.01 264.15L685.5 263.67L686.98 263.17L688.47 262.65L689.95 262.11L691.43 261.56L692.92 260.99L694.4 260.4L695.89 259.79L697.37 259.16L698.86 258.52L700.34 257.85L701.82 257.17L703.31 256.47L704.79 255.75L706.28 255.01L707.76 254.25L709.25 253.47L710.73 252.67L712.21 251.85L713.7 251.01L715.18 250.15L716.67 249.27L718.15 248.37L719.64 247.45L721.12 246.51L722.6 245.54L724.09 244.56L725.57 243.55L727.06 242.52L728.54 241.47L730.03 240.4L731.51 239.3L732.99 238.19L734.48 237.05L735.96 235.88L737.45 234.7L738.93 233.49L740.42 232.26L741.9 231L743.38 229.73L744.87 228.43L746.35 227.1L747.84 225.75L749.32 224.38L750.81 222.99L752.29 221.57L753.77 220.12L755.26 218.66L756.74 217.16L758.23 215.65L759.71 214.11L761.19 212.55L762.68 210.96L764.16 209.34L765.65 207.71L767.13 206.05L768.62 204.36L770.1 202.65L771.58 200.92L773.07 199.16L774.55 197.38L776.04 195.57L777.52 193.74L779.01 191.89L780.49 190.01L781.97 188.11L783.46 186.18L784.94 184.23L786.43 182.26L787.91 180.26L789.4 178.24L790.88 176.2L792.36 174.14L793.85 172.05L795.33 169.94L796.82 167.8L798.3 165.65L799.79 163.47L801.27 161.27L802.75 159.05L804.24 156.81L805.72 154.55L807.21 152.26L808.69 149.96L810.18 147.63L811.66 145.29L813.14 142.92L814.63 140.54L816.11 138.14L817.6 135.71L819.08 133.27L820.57 130.82L822.05 128.34L823.53 125.85L825.02 123.34L826.5 120.81L827.99 118.27L829.47 115.71L830.96 113.14L832.44 110.55L833.92 107.95L835.41 105.33L836.89 102.7L838.38 100.06L839.86 97.4L841.35 94.74L842.83 92.06L844.31 89.37L845.8 86.67L847.28 83.95L848.77 81.23L850.25 78.5L851.74 75.76L853.22 73.02L854.7 70.26L856.19 67.5L857.67 64.73L859.16 61.96L860.64 59.18L862.13 56.39L863.61 53.6L865.09 50.81L866.58 48.01L868.06 45.21L869.55 42.41L871.03 39.61L872.52 36.8L874 34" fill="none" stroke="#000" stroke-width="1.2"/><path d="M638 262.68L642.2 270.45L633.8 270.45Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M697 251.62L701.2 259.39L692.8 259.39Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M756 212.73L760.2 220.5L751.8 220.5Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M815 136.47L819.2 144.24L810.8 144.24Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M874 29.17L878.2 36.94L869.8 36.94Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M638 205.36L639.48 205.35L640.97 205.33L642.45 205.29L643.94 205.23L645.42 205.16L646.91 205.07L648.39 204.96L649.87 204.84L651.36 204.7L652.84 204.54L654.33 204.37L655.81 204.18L657.3 203.98L658.78 203.76L660.26 203.52L661.75 203.27L663.23 203L664.72 202.71L666.2 202.41L667.69 202.09L669.17 201.76L670.65 201.4L672.14 201.04L673.62 200.66L675.11 200.26L676.59 199.84L678.08 199.41L679.56 198.97L681.04 198.5L682.53 198.02L684.01 197.53L685.5 197.02L686.98 196.5L688.47 195.95L689.95 195.4L691.43 194.82L692.92 194.24L694.4 193.63L695.89 193.01L697.37 192.38L698.86 191.73L700.34 191.07L701.82 190.39L703.31 189.69L704.79 188.98L706.28 188.25L707.76 187.51L709.25 186.76L710.73 185.99L712.21 185.2L713.7 184.4L715.18 183.59L716.67 182.76L718.15 181.92L719.64 181.06L721.12 180.19L722.6 179.3L724.09 178.4L725.57 177.48L727.06 176.55L728.54 175.61L730.03 174.65L731.51 173.68L732.99 172.7L734.48 171.7L735.96 170.69L737.45 169.66L738.93 168.63L740.42 167.57L741.9 166.51L743.38 165.43L744.87 164.34L746.35 163.24L747.84 162.12L749.32 160.99L750.81 159.85L752.29 158.69L753.77 157.53L755.26 156.35L756.74 155.16L758.23 153.95L759.71 152.74L761.19 151.51L762.68 150.27L764.16 149.02L765.65 147.76L767.13 146.49L768.62 145.2L770.1 143.91L771.58 142.6L773.07 141.28L774.55 139.95L776.04 138.61L777.52 137.26L779.01 135.9L780.49 134.53L781.97 133.15L783.46 131.76L784.94 130.36L786.43 128.95L787.91 127.53L789.4 126.11L790.88 124.67L792.36 123.22L793.85 121.76L795.33 120.3L796.82 118.82L798.3 117.34L799.79 115.85L801.27 114.35L802.75 112.84L804.24 111.33L805.72 109.81L807.21 108.27L808.69 106.74L810.18 105.19L811.66 103.64L813.14 102.08L814.63 100.51L816.11 98.93L817.6 97.35L819.08 95.77L820.57 94.17L822.05 92.57L823.53 90.97L825.02 89.36L826.5 87.74L827.99 86.12L829.47 84.49L830.96 82.85L832.44 81.22L833.92 79.57L835.41 77.92L836.89 76.27L838.38 74.62L839.86 72.96L841.35 71.29L842.83 69.62L844.31 67.95L845.8 66.27L847.28 64.59L848.77 62.91L850.25 61.23L851.74 59.54L853.22 57.85L854.7 56.15L856.19 54.46L857.67 52.76L859.16 51.06L860.64 49.36L862.13 47.66L863.61 45.95L865.09 44.25L866.58 42.54L868.06 40.83L869.55 39.13L871.03 37.42L872.52 35.71L874 34" fill="none" stroke="#000" stroke-width="1.2"/><path d="M638 199.82L642.2 207.59L633.8 207.59Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M697 187.24L701.2 195.01L692.8 195.01Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M756 150.89L760.2 158.66L751.8 158.66Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M815 95.45L819.2 103.22L810.8 103.22Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M874 29.17L878.2 36.94L869.8 36.94Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M638 126.69L639.48 126.69L640.97 126.68L642.45 126.65L643.94 126.62L645.42 126.58L646.91 126.53L648.39 126.47L649.87 126.41L651.36 126.33L652.84 126.24L654.33 126.15L655.81 126.04L657.3 125.93L658.78 125.81L660.26 125.68L661.75 125.54L663.23 125.39L664.72 125.23L666.2 125.07L667.69 124.89L669.17 124.71L670.65 124.51L672.14 124.31L673.62 124.1L675.11 123.88L676.59 123.65L678.08 123.42L679.56 123.17L681.04 122.92L682.53 122.65L684.01 122.38L685.5 122.1L686.98 121.81L688.47 121.51L689.95 121.21L691.43 120.89L692.92 120.57L694.4 120.24L695.89 119.9L697.37 119.55L698.86 119.19L700.34 118.83L701.82 118.46L703.31 118.08L704.79 117.69L706.28 117.29L707.76 116.88L709.25 116.47L710.73 116.05L712.21 115.62L713.7 115.18L715.18 114.73L716.67 114.28L718.15 113.82L719.64 113.35L721.12 112.87L722.6 112.38L724.09 111.89L725.57 111.39L727.06 110.88L728.54 110.37L730.03 109.84L731.51 109.31L732.99 108.78L734.48 108.23L735.96 107.68L737.45 107.12L738.93 106.55L740.42 105.98L741.9 105.4L743.38 104.81L744.87 104.22L746.35 103.62L747.84 103.01L749.32 102.4L750.81 101.77L752.29 101.15L753.77 100.51L755.26 99.87L756.74 99.22L758.23 98.57L759.71 97.91L761.19 97.24L762.68 96.57L764.16 95.89L765.65 95.21L767.13 94.52L768.62 93.82L770.1 93.12L771.58 92.41L773.07 91.69L774.55 90.97L776.04 90.25L777.52 89.52L779.01 88.78L780.49 88.04L781.97 87.29L783.46 86.54L784.94 85.79L786.43 85.02L787.91 84.26L789.4 83.48L790.88 82.71L792.36 81.93L793.85 81.14L795.33 80.35L796.82 79.55L798.3 78.75L799.79 77.95L801.27 77.14L802.75 76.33L804.24 75.51L805.72 74.69L807.21 73.87L808.69 73.04L810.18 72.21L811.66 71.37L813.14 70.53L814.63 69.69L816.11 68.84L817.6 67.99L819.08 67.14L820.57 66.28L822.05 65.42L823.53 64.56L825.02 63.69L826.5 62.82L827.99 61.95L829.47 61.07L830.96 60.2L832.44 59.32L833.92 58.43L835.41 57.55L836.89 56.66L838.38 55.77L839.86 54.88L841.35 53.99L842.83 53.09L844.31 52.2L845.8 51.3L847.28 50.4L848.77 49.5L850.25 48.59L851.74 47.69L853.22 46.78L854.7 45.87L856.19 44.96L857.67 44.05L859.16 43.14L860.64 42.23L862.13 41.32L863.61 40.41L865.09 39.49L866.58 38.58L868.06 37.66L869.55 36.75L871.03 35.83L872.52 34.92L874 34" fill="none" stroke="#000" stroke-width="1.2"/><path d="M638 122.66L642.2 130.43L633.8 130.43Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M697 115.55L701.2 123.32L692.8 123.32Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M756 95.29L760.2 103.06L751.8 103.06Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M815 64.95L819.2 72.72L810.8 72.72Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M874 29.17L878.2 36.94L869.8 36.94Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M638 60.99L639.48 60.99L640.97 60.99L642.45 60.98L643.94 60.97L645.42 60.96L646.91 60.95L648.39 60.93L649.87 60.91L651.36 60.89L652.84 60.86L654.33 60.84L655.81 60.8L657.3 60.77L658.78 60.74L660.26 60.7L661.75 60.66L663.23 60.61L664.72 60.57L666.2 60.52L667.69 60.47L669.17 60.42L670.65 60.36L672.14 60.3L673.62 60.24L675.11 60.18L676.59 60.11L678.08 60.04L679.56 59.97L681.04 59.89L682.53 59.82L684.01 59.74L685.5 59.66L686.98 59.57L688.47 59.49L689.95 59.4L691.43 59.3L692.92 59.21L694.4 59.11L695.89 59.02L697.37 58.91L698.86 58.81L700.34 58.7L701.82 58.59L703.31 58.48L704.79 58.37L706.28 58.25L707.76 58.14L709.25 58.02L710.73 57.89L712.21 57.77L713.7 57.64L715.18 57.51L716.67 57.38L718.15 57.24L719.64 57.11L721.12 56.97L722.6 56.83L724.09 56.68L725.57 56.54L727.06 56.39L728.54 56.24L730.03 56.09L731.51 55.93L732.99 55.78L734.48 55.62L735.96 55.46L737.45 55.29L738.93 55.13L740.42 54.96L741.9 54.79L743.38 54.62L744.87 54.45L746.35 54.27L747.84 54.1L749.32 53.92L750.81 53.74L752.29 53.55L753.77 53.37L755.26 53.18L756.74 52.99L758.23 52.8L759.71 52.61L761.19 52.42L762.68 52.22L764.16 52.02L765.65 51.82L767.13 51.62L768.62 51.42L770.1 51.22L771.58 51.01L773.07 50.8L774.55 50.59L776.04 50.38L777.52 50.17L779.01 49.95L780.49 49.74L781.97 49.52L783.46 49.3L784.94 49.08L786.43 48.86L787.91 48.63L789.4 48.41L790.88 48.18L792.36 47.96L793.85 47.73L795.33 47.5L796.82 47.27L798.3 47.03L799.79 46.8L801.27 46.56L802.75 46.33L804.24 46.09L805.72 45.85L807.21 45.61L808.69 45.37L810.18 45.13L811.66 44.88L813.14 44.64L814.63 44.39L816.11 44.15L817.6 43.9L819.08 43.65L820.57 43.4L822.05 43.15L823.53 42.9L825.02 42.65L826.5 42.39L827.99 42.14L829.47 41.88L830.96 41.63L832.44 41.37L833.92 41.12L835.41 40.86L836.89 40.6L838.38 40.34L839.86 40.08L841.35 39.82L842.83 39.56L844.31 39.3L845.8 39.04L847.28 38.78L848.77 38.51L850.25 38.25L851.74 37.99L853.22 37.72L854.7 37.46L856.19 37.19L857.67 36.93L859.16 36.66L860.64 36.4L862.13 36.13L863.61 35.87L865.09 35.6L866.58 35.33L868.06 35.07L869.55 34.8L871.03 34.53L872.52 34.27L874 34" fill="none" stroke="#000" stroke-width="1.2"/><path d="M638 56.99L642.2 64.76L633.8 64.76Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M697 54.87L701.2 62.64L692.8 62.64Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M756 48.84L760.2 56.61L751.8 56.61Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M815 39.82L819.2 47.59L810.8 47.59Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M874 29.17L878.2 36.94L869.8 36.94Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/></svg></div>
+          <figcaption class="cap">Example 2 profiles at t = 100, 250, 500 and 1000 s (black lines: exact solution, equation 16; markers: four cells or elements, implicit Euler, Δt = 25 s, r = 0.4). FDM and FEM include the known surface node at x = 1 mm.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="main-col">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="r">t, s</th><th>Location</th><th class="r">Exact</th><th class="r">FDM</th><th class="r">FEM</th></tr></thead>
+          <tbody>
+            <tr><td class="r">25</td><td>node 3, x = 0.75 mm</td><td class="r">2.636</td><td class="r">2.345</td><td class="r">2.800</td></tr>
+            <tr><td class="r">250</td><td>node 0, centre</td><td class="r">3.146</td><td class="r">3.108</td><td class="r">3.174</td></tr>
+            <tr><td class="r">250</td><td>node 2, x = 0.50 mm</td><td class="r">5.130</td><td class="r">5.032</td><td class="r">5.131</td></tr>
+            <tr><td class="r">500</td><td>node 0, centre</td><td class="r">6.292</td><td class="r">6.148</td><td class="r">6.260</td></tr>
+            <tr><td class="r">500</td><td>node 2, x = 0.50 mm</td><td class="r">7.378</td><td class="r">7.275</td><td class="r">7.355</td></tr>
+            <tr><td class="r">1000</td><td>node 0, centre</td><td class="r">8.920</td><td class="r">8.819</td><td class="r">8.887</td></tr>
+            <tr><td class="r">1000</td><td>node 2, x = 0.50 mm</td><td class="r">9.236</td><td class="r">9.165</td><td class="r">9.213</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tbl-cap">Table 6. Values at the nodes (FDM and FEM), mol m⁻³, four pieces, Δt = 25 s.</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="r">t, s</th><th>Location</th><th class="r">Exact</th><th class="r">FVM</th></tr></thead>
+          <tbody>
+            <tr><td class="r">25</td><td>cell 4, x = 0.875 mm</td><td class="r">5.762</td><td class="r">3.798</td></tr>
+            <tr><td class="r">250</td><td>cell 1, x = 0.125 mm</td><td class="r">3.275</td><td class="r">3.108</td></tr>
+            <tr><td class="r">250</td><td>cell 3, x = 0.625 mm</td><td class="r">6.167</td><td class="r">5.978</td></tr>
+            <tr><td class="r">500</td><td>cell 1, x = 0.125 mm</td><td class="r">6.363</td><td class="r">6.148</td></tr>
+            <tr><td class="r">500</td><td>cell 3, x = 0.625 mm</td><td class="r">7.940</td><td class="r">7.816</td></tr>
+            <tr><td class="r">1000</td><td>cell 1, x = 0.125 mm</td><td class="r">8.941</td><td class="r">8.819</td></tr>
+            <tr><td class="r">1000</td><td>cell 3, x = 0.625 mm</td><td class="r">9.400</td><td class="r">9.331</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tbl-cap">Table 7. Values at the cell centres (FVM), mol m⁻³.</p>
+        <p><strong>Why some FDM and FVM numbers are identical.</strong> The FDM centre values and the FVM cell-1 values agree exactly (0.0604 after the first step; 3.108, 6.148 and 8.819 later). This is not a copying error. On a uniform grid, each FDM nodal value equals the average of the two FVM cell values on either side of that node, at every time step; the same holds in Example 1, where 137.5 = (125 + 150)/2. At the centre the two cells are cell 1 and its mirror image, so the FDM centre value equals the FVM cell-1 value. The two schemes carry essentially the same information stored at different points, and the difference in their tabulated errors mostly reflects where the values are compared.</p>
+        <p><strong>Fractional uptake</strong> c̄/c<sub>s</sub> (FVM, where the cell average is the natural quantity): at 250 s, exact 0.562 and FVM 0.544; at 500 s, exact 0.764 and FVM 0.748; at 1000 s, exact 0.931 and FVM 0.923.</p>
+        <p><strong>Grid refinement.</strong> Figure 7 shows the largest error at t = 500 s as the grid is refined, with Δt reduced in proportion to h² so that r stays at 0.4. All three methods are second order: every halving of h cuts the error by four. With backward Euler at r = 0.4, FEM is about 4 to 5 times more accurate than FDM on the same grid. That advantage is a cancellation of errors, not a property of FEM: backward Euler makes the uptake too slow, while consistent-mass FEM makes it slightly too fast in space, so for FEM the two errors offset each other and for FDM they add. With the time error removed (Crank–Nicolson at the same r), the maximum errors at 500 s on four pieces are 0.009 (FDM), 0.080 (FVM) and 0.107 (FEM), so FDM is then the most accurate. Because Δt is cut in proportion to h², the first-order time error of backward Euler also falls as h², which is why all three lines still have slope 2.</p>
+        <figure>
+          <figcaption class="title">Figure 7. All three methods converge at second order; only the constant differs</figcaption>
+          <div class="figwrap"><svg viewBox="0 0 880 370" role="img" aria-label="Maximum error at 500 s against grid spacing, log–log" font-family="Open Sans, system-ui, sans-serif"><desc>Three parallel straight lines with slope 2. FVM has the largest error (0.215 at h = 0.25 mm), FDM is next (0.144) and FEM the smallest (0.032). Each halving of h cuts the error by four.</desc><line x1="84" x2="644" y1="254.29" y2="254.29" stroke="#e6e9eb"/><text x="76" y="258.29" font-size="12" fill="#5f646a" text-anchor="end">0.001</text><line x1="84" x2="644" y1="166" y2="166" stroke="#e6e9eb"/><text x="76" y="170" font-size="12" fill="#5f646a" text-anchor="end">0.01</text><line x1="84" x2="644" y1="77.71" y2="77.71" stroke="#e6e9eb"/><text x="76" y="81.71" font-size="12" fill="#5f646a" text-anchor="end">0.1</text><line x1="589.78" x2="589.78" y1="16" y2="316" stroke="#e6e9eb"/><text x="589.78" y="334" font-size="12" fill="#5f646a" text-anchor="middle">0.25</text><line x1="437.52" x2="437.52" y1="16" y2="316" stroke="#e6e9eb"/><text x="437.52" y="334" font-size="12" fill="#5f646a" text-anchor="middle">0.125</text><line x1="285.27" x2="285.27" y1="16" y2="316" stroke="#e6e9eb"/><text x="285.27" y="334" font-size="12" fill="#5f646a" text-anchor="middle">0.0625</text><line x1="133.01" x2="133.01" y1="16" y2="316" stroke="#e6e9eb"/><text x="133.01" y="334" font-size="12" fill="#5f646a" text-anchor="middle">0.03125</text><line x1="84" x2="644" y1="316" y2="316" stroke="#000"/><text x="364" y="356" font-size="13" fill="#000" text-anchor="middle">grid spacing h (mm), log scale</text><text x="28" y="166" font-size="13" fill="#000" text-anchor="middle" transform="rotate(-90 28 166)">max |error| at t = 500 s (mol/m³)</text><path d="M589.78 31.93L437.52 85.09L285.27 138.24L133.01 191.4" fill="none" stroke="#72777d" stroke-width="1.2" stroke-dasharray="2 4"/><text x="291.27" y="130.24" font-size="12" fill="#5f646a" text-anchor="start">slope 2</text><path d="M589.78 63.68L437.52 115.3L285.27 168.1L133.01 221.16" fill="none" stroke="#12647e" stroke-width="1.8"/><circle cx="589.78" cy="63.68" r="4.8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="437.52" cy="115.3" r="4.8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="285.27" cy="168.1" r="4.8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><circle cx="133.01" cy="221.16" r="4.8" fill="#fff" stroke="#12647e" stroke-width="1.8"/><text x="603.78" y="67.68" font-size="13" fill="#12647e" text-anchor="start" font-weight="600">FDM  0.144</text><path d="M589.78 48.29L437.52 100.38L285.27 153.28L133.01 206.38" fill="none" stroke="#ab6528" stroke-width="1.8"/><rect x="585.7" y="44.21" width="8.16" height="8.16" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="433.44" y="96.3" width="8.16" height="8.16" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="281.19" y="149.2" width="8.16" height="8.16" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><rect x="128.93" y="202.3" width="8.16" height="8.16" fill="#fff" stroke="#ab6528" stroke-width="1.8"/><text x="603.78" y="52.29" font-size="13" fill="#ab6528" text-anchor="start" font-weight="600">FVM  0.215</text><path d="M589.78 121.65L437.52 172.41L285.27 224.97L133.01 277.98" fill="none" stroke="#4676bf" stroke-width="1.8"/><path d="M589.78 116.13L594.58 125.01L584.98 125.01Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M437.52 166.89L442.32 175.77L432.72 175.77Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M285.27 219.45L290.07 228.33L280.47 228.33Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><path d="M133.01 272.46L137.81 281.34L128.21 281.34Z" fill="#fff" stroke="#4676bf" stroke-width="1.8"/><text x="603.78" y="125.65" font-size="13" fill="#4676bf" text-anchor="start" font-weight="600">FEM  0.032</text></svg></div>
+          <figcaption class="cap">Maximum error at t = 500 s against grid spacing, log–log, implicit Euler with r = 0.4 at every level (Δt = 25, 6.25, 1.5625 and 0.390625 s). The dotted line has slope 2.</figcaption>
+        </figure>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th class="r">Pieces N</th><th class="r">h, mm</th><th class="r">Δt, s</th><th class="r"><span class="c-fdm">FDM</span> error</th><th class="r"><span class="c-fvm">FVM</span> error</th><th class="r"><span class="c-fem">FEM</span> error</th></tr></thead>
+          <tbody>
+            <tr><td class="r">4</td><td class="r">0.250</td><td class="r">25</td><td class="r">0.144</td><td class="r">0.215</td><td class="r">0.032</td></tr>
+            <tr><td class="r">8</td><td class="r">0.125</td><td class="r">6.25</td><td class="r">0.0375</td><td class="r">0.0554</td><td class="r">0.0085</td></tr>
+            <tr><td class="r">16</td><td class="r">0.0625</td><td class="r">1.5625</td><td class="r">0.0095</td><td class="r">0.0139</td><td class="r">0.0021</td></tr>
+            <tr><td class="r">32</td><td class="r">0.03125</td><td class="r">0.390625</td><td class="r">0.0024</td><td class="r">0.0035</td><td class="r">0.0005</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tbl-cap">Table 8. Maximum error at t = 500 s, mol m⁻³.</p>
+        <h4>Lessons from Example 2</h4>
+        <ul class="plain">
+          <li>Time is handled identically by all three methods. The spatial method produces a set of ODEs in time, M dc/dt + Kc = f (with M diagonal for FDM and FVM), which is then stepped forward explicitly or implicitly.</li>
+          <li>The zero-flux boundary needed a ghost node in FDM, simply dropped out of the cell balance in FVM, and was satisfied automatically by the weak form in FEM.</li>
+          <li>Early times are hard. At t = 25 s the profile is a thin, steep layer near the surface that four pieces cannot resolve, and all the methods are poor there. In practice you use a finer grid, or one graded toward the surface, and smaller early time steps.</li>
+          <li>FVM conserves mass exactly, step by step. FEM with a consistent mass matrix was the most accurate with backward Euler at r = 0.4, but only because its spatial error offsets the time error; with Crank–Nicolson, FDM was the most accurate. FDM was also the simplest to set up.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. Program ============ -->
+  <section id="program">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>From these equations to a program</h2></div>
+        <p>You need no code to understand the methods, but the equations above map directly onto a short program. The recipe is the same for every case on this page.</p>
+        <h3>Steady problems (Example 1)</h3>
+        <ol class="plain">
+          <li>Choose N and compute h = L/N.</li>
+          <li>Build the A matrix with the pattern shown for the chosen method: diagonal value, off-diagonal value and the modified boundary entries.</li>
+          <li>Build b: the source term plus the boundary values.</li>
+          <li>Solve: MATLAB <code>T = A\b</code>; Python <code>numpy.linalg.solve(A, b)</code>. For large N build A as a sparse matrix (MATLAB <code>spdiags</code>; Python <code>scipy.sparse.diags</code> with <code>scipy.sparse.linalg.spsolve</code>, or <code>scipy.linalg.solve_banded</code>).</li>
+          <li>Add the known boundary values back for plotting, compute the fluxes and compare with the exact solution; repeat with 2N to confirm the error falls by about 4.</li>
+        </ol>
+        <h3>Transient problems (Example 2)</h3>
+        <ol class="plain">
+          <li>Choose N and Δt; compute r = DΔt/h².</li>
+          <li>Build the constant matrix A once (and M for FEM).</li>
+          <li>Set the initial vector c<sup>0</sup>.</li>
+          <li>Loop over the time steps: build b from the old solution (c<sup>n</sup> for FDM and FVM, Mc<sup>n</sup> for FEM) plus the boundary term, solve Ac<sup>n+1</sup> = b, and store the result.</li>
+          <li>Because A never changes, factorise it once before the loop (MATLAB <code>decomposition(A)</code>; Python <code>scipy.linalg.lu_factor</code> and <code>lu_solve</code>). Each step is then very fast.</li>
+          <li>Alternatively, apply only the spatial discretisation and give the ODE system dc/dt = M⁻¹(f − Kc) to an adaptive stiff solver (MATLAB <code>ode15s</code>, Python <code>scipy.integrate.solve_ivp(..., method="BDF")</code>), which chooses Δt automatically. This is the method of lines.</li>
+        </ol>
+        <h3>Checks every model should pass</h3>
+        <ul class="plain">
+          <li>The first time step, or the four-piece steady solution, reproduces the hand-calculated numbers on this page.</li>
+          <li>Refining the grid changes the answer less and less (grid independence).</li>
+          <li>Mass or energy balances close: exactly for FVM, to within the discretisation error otherwise.</li>
+          <li>Limiting cases make sense: at long times the slab reaches c<sub>s</sub>; with q̇ = 0 the wall is uniformly 100 °C.</li>
+        </ul>
+        <h3>Try both examples in the browser</h3>
+        <p>The explorer solves both examples with all three methods using exactly the equations on this page. You can change the physical inputs, the number of cells or elements (1 to 64), the time step, the scheme (explicit, implicit or Crank–Nicolson) and the FEM mass matrix (consistent or lumped), and see the profiles, errors, uptake curves, stability limits, the FVM mass balance and the matrix A x = b update as you type.</p>
+        <p><a class="btn-pri" href="/analysis/numerical-methods-explorer/">Open the explorer</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. Summary ============ -->
+  <section id="summary">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>Summary</h2></div>
+        <ul class="plain">
+          <li>All three methods turn a differential equation into a finite set of algebraic equations, A x = b, by splitting the domain into small pieces.</li>
+          <li><strong>FDM</strong> replaces derivatives by differences between grid-point values. It is the simplest and fastest to implement, and ideal for regular geometries and 1D process models.</li>
+          <li><strong>FVM</strong> writes an exact balance for every cell and approximates only the fluxes through the cell faces. It conserves mass, energy and momentum exactly and dominates computational fluid dynamics.</li>
+          <li><strong>FEM</strong> approximates the solution by shape functions on elements and makes the residual vanish in a weighted-average (weak) sense. It handles complex geometry and flux boundary conditions naturally, supports high-order accuracy and adaptive meshes, and dominates structural and multiphysics analysis.</li>
+          <li>In the two 1D examples the three methods produced closely related tridiagonal systems. Their differences (where the unknowns are stored, how the boundaries enter, and whether conservation is exact) become decisive in 2D and 3D, on irregular meshes and in convection-dominated problems.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11. Nomenclature ============ -->
+  <section id="nomenclature">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>Nomenclature</h2></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Symbol</th><th>Meaning</th><th>Units</th></tr></thead>
+          <tbody>
+            <tr><td>c, c<sub>s</sub></td><td>Concentration; surface concentration</td><td>mol m⁻³</td></tr>
+            <tr><td>D</td><td>Effective diffusivity</td><td>m² s⁻¹</td></tr>
+            <tr><td>h, Δx</td><td>Grid spacing, element length, cell width</td><td>m</td></tr>
+            <tr><td>h<sub>c</sub></td><td>Convective heat-transfer coefficient</td><td>W m⁻² K⁻¹</td></tr>
+            <tr><td>Δt</td><td>Time step</td><td>s</td></tr>
+            <tr><td>J</td><td>Diffusive molar flux (Fick’s law)</td><td>mol m⁻² s⁻¹</td></tr>
+            <tr><td>k</td><td>Thermal conductivity</td><td>W m⁻¹ K⁻¹</td></tr>
+            <tr><td>L</td><td>Thickness (Example 1) or half-thickness (Example 2)</td><td>m</td></tr>
+            <tr><td>N<sub>i</sub></td><td>FEM shape function of node i</td><td>—</td></tr>
+            <tr><td>K, M</td><td>FEM stiffness and mass matrices</td><td>—</td></tr>
+            <tr><td>Pe</td><td>Cell Péclet number</td><td>—</td></tr>
+            <tr><td>q̇</td><td>Volumetric heat generation</td><td>W m⁻³</td></tr>
+            <tr><td>q<sub>x</sub></td><td>Heat flux in the +x direction</td><td>W m⁻²</td></tr>
+            <tr><td>r</td><td>Mesh Fourier number, DΔt/h²</td><td>—</td></tr>
+            <tr><td>R<sub>0</sub>, R<sub>4</sub></td><td>FEM boundary (reaction) terms, Example 1</td><td>W m⁻²</td></tr>
+            <tr><td>S</td><td>Source term per unit volume</td><td>depends on ϕ</td></tr>
+            <tr><td>T</td><td>Temperature</td><td>°C</td></tr>
+            <tr><td>u</td><td>Flow velocity</td><td>m s⁻¹</td></tr>
+            <tr><td>w</td><td>FEM test (weight) function</td><td>—</td></tr>
+            <tr><td>ξ</td><td>Local element coordinate, 0 to 1</td><td>—</td></tr>
+            <tr><td>Γ</td><td>Diffusion coefficient of ϕ</td><td>depends on ϕ</td></tr>
+            <tr><td>ρ</td><td>Density</td><td>kg m⁻³</td></tr>
+            <tr><td>ϕ</td><td>General transported quantity</td><td>varies</td></tr>
+            <tr><td>P, W, E; w, e</td><td>Present cell and its west and east neighbours; west and east faces of cell P (FVM)</td><td></td></tr>
+            <tr><td>superscript n</td><td>Time level, t<sup>n</sup> = nΔt</td><td></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources" style="padding-bottom:40px">
+    <div class="grid">
+      <div class="main-col">
+        <div class="sec-head"><h2>Further reading</h2></div>
+        <ol class="sources">
+          <li>S. V. Patankar, <cite>Numerical Heat Transfer and Fluid Flow</cite>, Hemisphere (1980): the classic, very readable introduction to FVM and the source of the a<sub>P</sub>, a<sub>W</sub>, a<sub>E</sub> notation.</li>
+          <li>H. K. Versteeg and W. Malalasekera, <cite>An Introduction to Computational Fluid Dynamics: The Finite Volume Method</cite>, 2nd ed., Pearson (2007): convection schemes, QUICK and TVD.</li>
+          <li>J. N. Reddy, <cite>An Introduction to the Finite Element Method</cite>, 3rd ed., McGraw-Hill (2006): step-by-step 1D and 2D FEM.</li>
+          <li>R. J. LeVeque, <cite>Finite Difference Methods for Ordinary and Partial Differential Equations</cite>, SIAM (2007): truncation error, stability and the Lax equivalence theorem.</li>
+          <li>J. Crank, <cite>The Mathematics of Diffusion</cite>, 2nd ed., Oxford (1975): the series solutions, equations (16) and (17), used to check Example 2.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <div class="foot-name">Chemical Process Engineering</div>
+      <p>Lessons, calculators and tools for chemical engineering students and engineers.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="/calculators/">Calculators</a></li>
+      <li><a href="/lessons/">Lessons</a></li>
+      <li><a href="/data/">Data</a></li>
+      <li><a href="/analysis/">Analysis</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="https://github.com/alotfi73">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/alireza-lm/" rel="me">LinkedIn</a></li>
+    </ul>
+    <p class="foot-contact">Found an error, or something on the site not working? Email <a href="mailto:support@chemprocesseng.com">support@chemprocesseng.com</a>.</p>
+    <p class="foot-note">Run by Alireza Lotfollahzade, EIT, in Metro Vancouver. Educational content: numbers are illustrative unless stated, and codes, standards and your company's specifications govern any real design.</p>
+  </div>
+</footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bbc96536d2864d1fa16dde773ff029ff"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
